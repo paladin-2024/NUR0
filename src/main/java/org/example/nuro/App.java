@@ -10,9 +10,9 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        URL fxmlLocation = App.class.getResource("/fxml/Login.xml");
+        URL fxmlLocation = App.class.getResource("/fxml/Login.fxml");
         if (fxmlLocation == null) {
-            throw new IllegalStateException("Cannot find FXML file at /fxml/Login.xml. Check resource path and build configuration.");
+            throw new IllegalStateException("Cannot find FXML file at /fxml/Login.fxml. Check resource path and build configuration.");
         }
         FXMLLoader fxmlLoader = new FXMLLoader(fxmlLocation);
         Scene scene = new Scene(fxmlLoader.load());

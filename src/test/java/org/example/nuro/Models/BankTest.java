@@ -1,9 +1,6 @@
 package org.example.nuro.Models;
 
 import java.math.BigDecimal;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.Statement;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -22,11 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Runs on the PostgreSQL from compose.yaml, inside a schema of its own that is dropped afterwards. */
 class BankTest {
 
-    private static final String URL = Database.env("NURO_DB_URL", "jdbc:postgresql://localhost:5434/nuro");
-    private static final String USER = Database.env("NURO_DB_USER", "nuro");
-    private static final String PASSWORD = Database.env("NURO_DB_PASSWORD", "nuro");
-    private static final String SCHEMA = "test_" + UUID.randomUUID().toString().replace("-", "");
-
+    private static TestDatabase test;
     private static Bank bank;
     private static User admin;
 
@@ -35,11 +28,9 @@ class BankTest {
 
     @BeforeAll
     static void createSchema() throws Exception {
-        execute("CREATE SCHEMA " + SCHEMA);
-        Database database = new Database(URL + (URL.contains("?") ? "&" : "?") + "currentSchema=" + SCHEMA, USER, PASSWORD);
-        database.createTables();
-        database.createTables();
-        bank = new Bank(database);
+        test = new TestDatabase();
+        test.database.createTables(); // Every launch runs this, so a second time must be harmless.
+        bank = new Bank(test.database);
         assertTrue(bank.hasNoUsers());
         bank.createUser("Ada", "Min", "@admin", "password", Role.ADMINISTRATOR, List.of());
         admin = bank.signIn("admin", "password", Role.ADMINISTRATOR).orElseThrow();
@@ -47,7 +38,7 @@ class BankTest {
 
     @AfterAll
     static void dropSchema() throws Exception {
-        execute("DROP SCHEMA " + SCHEMA + " CASCADE");
+        test.close();
     }
 
     @BeforeEach
@@ -184,12 +175,5 @@ class BankTest {
 
     private static void assertBalance(String expected, User owner, int index) {
         assertEquals(new BigDecimal(expected), account(owner, index).balance());
-    }
-
-    private static void execute(String sql) throws Exception {
-        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD);
-             Statement statement = connection.createStatement()) {
-            statement.execute(sql);
-        }
     }
 }

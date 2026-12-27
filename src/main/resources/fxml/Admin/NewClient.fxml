@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Admin.NewClientController">
+    <Label styleClass="title" text="New client" />
+    <VBox maxWidth="560" styleClass="panel">
+        <HBox spacing="16">
+            <VBox styleClass="form-field" HBox.hgrow="ALWAYS">
+                <Label text="First name" labelFor="${firstName}" />
+                <TextField fx:id="firstName" />
+            </VBox>
+            <VBox styleClass="form-field" HBox.hgrow="ALWAYS">
+                <Label text="Last name" labelFor="${lastName}" />
+                <TextField fx:id="lastName" />
+            </VBox>
+        </HBox>
+        <VBox styleClass="form-field">
+            <Label text="Payee address" labelFor="${payeeAddress}" />
+            <TextField fx:id="payeeAddress" promptText="\@amina" />
+        </VBox>
+        <VBox styleClass="form-field">
+            <Label text="First password, 8 characters or more" labelFor="${password}" />
+            <PasswordField fx:id="password" />
+        </VBox>
+        <VBox spacing="10">
+            <Label text="Accounts to open" />
+            <HBox spacing="24">
+                <CheckBox fx:id="personal" text="Personal" selected="true" />
+                <CheckBox fx:id="business" text="Business" />
+                <CheckBox fx:id="savings" text="Savings" />
+            </HBox>
+        </VBox>
+        <Notice fx:id="notice" />
+        <Button fx:id="create" styleClass="primary" text="Create client" defaultButton="true" onAction="#createClient" />
+    </VBox>
+</VBox>

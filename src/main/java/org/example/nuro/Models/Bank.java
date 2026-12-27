@@ -96,7 +96,7 @@ public final class Bank {
         return database.transaction(connection -> {
             List<Transaction> transactions = new ArrayList<>();
             try (PreparedStatement query = prepare(connection, """
-                    SELECT t.created_at, t.amount, t.note, g.name AS goal,
+                    SELECT t.created_at, t.amount, t.note, t.category, g.name AS goal,
                            f.type AS from_type, f.owner_id AS from_owner, fu.first_name || ' ' || fu.last_name AS from_name,
                            d.type AS to_type, d.owner_id AS to_owner, du.first_name || ' ' || du.last_name AS to_name
                     FROM transactions t
@@ -139,7 +139,7 @@ public final class Bank {
             party = row.getString("from_name") == null ? "Cash deposit" : row.getString("from_name");
         }
         return new Transaction(row.getObject("created_at", OffsetDateTime.class), party, row.getString("note"),
-                direction, row.getBigDecimal("amount"));
+                Category.valueOf(row.getString("category")), direction, row.getBigDecimal("amount"));
     }
 
     /** Money in and out this calendar month, leaving out moves between the customer's own accounts and goals. */
@@ -163,7 +163,7 @@ public final class Bank {
     }
 
     /** Pays another customer; the money lands in the first account they opened. */
-    public void send(User sender, Account from, String payeeAddress, BigDecimal amount, String note) {
+    public void send(User sender, Account from, String payeeAddress, BigDecimal amount, String note, Category category) {
         String payee = normalise(payeeAddress);
         if (payee.equals(sender.payeeAddress())) {
             throw new BankException("That is your own address. Use Accounts to move money between your accounts");
@@ -175,7 +175,8 @@ public final class Bank {
                 if (!row.next()) {
                     throw unknownPayee(payee);
                 }
-                return move(connection, sender, from.id(), firstAccount(connection, row.getLong(1)), amount, note);
+                return move(connection, sender, from.id(), firstAccount(connection, row.getLong(1)), amount, note,
+                        category);
             }
         });
     }
@@ -186,12 +187,12 @@ public final class Bank {
         }
         database.transaction(connection -> {
             requireOwner(connection, owner, to.id());
-            return move(connection, owner, from.id(), to.id(), amount, "");
+            return move(connection, owner, from.id(), to.id(), amount, "", Category.OTHER);
         });
     }
 
-    static int move(Connection connection, User owner, long from, long to, BigDecimal amount, String note)
-            throws SQLException {
+    static int move(Connection connection, User owner, long from, long to, BigDecimal amount, String note,
+                    Category category) throws SQLException {
         // Locking both rows in id order stops double spending, and two opposite payments from deadlocking.
         try (PreparedStatement lock = prepare(connection,
                 "SELECT 1 FROM accounts WHERE id IN (?, ?) ORDER BY id FOR UPDATE", from, to)) {
@@ -200,8 +201,9 @@ public final class Bank {
         requireOwner(connection, owner, from);
         take(connection, from, amount);
         update(connection, "UPDATE accounts SET balance = balance + ? WHERE id = ?", amount, to);
-        return update(connection, "INSERT INTO transactions (from_account, to_account, amount, note) VALUES (?, ?, ?, ?)",
-                from, to, amount, note.strip());
+        return update(connection, """
+                INSERT INTO transactions (from_account, to_account, amount, note, category) VALUES (?, ?, ?, ?, ?)""",
+                from, to, amount, note.strip(), category.name());
     }
 
     static BankException unknownPayee(String payeeAddress) {

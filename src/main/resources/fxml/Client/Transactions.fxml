@@ -3,13 +3,18 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
 
 <VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Client.TransactionsController">
     <Label styleClass="title" text="Transactions" />
     <HBox spacing="12">
         <TextField fx:id="search" promptText="Search by name or note" accessibleText="Search by name or note" HBox.hgrow="ALWAYS" />
         <ChoiceBox fx:id="filter" minWidth="220" accessibleText="Show" />
+        <Button styleClass="secondary" text="Save as CSV" minWidth="-Infinity" maxHeight="40" onAction="#export">
+            <graphic><Icon name="arrow-down-tray" /></graphic>
+        </Button>
     </HBox>
+    <Notice fx:id="notice" />
     <VBox styleClass="panel" style="-fx-padding: 8 0 8 0;" VBox.vgrow="ALWAYS">
         <ListView fx:id="transactions" VBox.vgrow="ALWAYS">
             <placeholder>

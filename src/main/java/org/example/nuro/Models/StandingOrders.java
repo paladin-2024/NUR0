@@ -97,7 +97,7 @@ public final class StandingOrders {
                 try {
                     Bank.move(connection, owner, row.getLong("from_account"),
                             Bank.firstAccount(connection, row.getLong("payee_id")), row.getBigDecimal("amount"),
-                            row.getString("note"));
+                            row.getString("note"), Category.OTHER);
                 } catch (BankException refused) { // Thrown before anything is written, so the order can still move on.
                     problem = refused.getMessage();
                 }

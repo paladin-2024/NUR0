@@ -10,6 +10,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import org.example.nuro.Models.Category;
 import org.example.nuro.Models.Money;
 import org.example.nuro.Models.Transaction;
 
@@ -67,8 +68,9 @@ public class TransactionCell extends ListCell<Transaction> {
         badge.getChildren().setAll(new Icon(icon));
         badge.getStyleClass().setAll("badge", transaction.direction() == Transaction.Direction.IN ? "in" : "other");
         party.setText(transaction.party());
-        note.setText(transaction.note());
-        note.setManaged(!transaction.note().isEmpty());
+        String category = transaction.category() == Category.OTHER ? "" : transaction.category().toString();
+        note.setText(transaction.note().isEmpty() ? category : transaction.note());
+        note.setManaged(!note.getText().isEmpty());
         date.setText(transaction.at().atZoneSameInstant(ZoneId.systemDefault()).format(DATE));
         amount.setText(sign + Money.format(transaction.amount()));
         setGraphic(line);

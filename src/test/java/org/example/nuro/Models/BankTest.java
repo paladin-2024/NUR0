@@ -50,7 +50,7 @@ class BankTest {
 
     @Test
     void sendingMovesMoneyAndShowsOnBothStatements() {
-        bank.send(ann, account(ann, 0), ben.payeeAddress().substring(1).toUpperCase(), new BigDecimal("30.25"), " Lunch ");
+        bank.send(ann, account(ann, 0), ben.payeeAddress().substring(1).toUpperCase(), new BigDecimal("30.25"), " Lunch ", Category.OTHER);
 
         assertBalance("69.75", ann, 0);
         assertBalance("30.25", ben, 0);
@@ -67,10 +67,10 @@ class BankTest {
         Account from = account(ann, 0);
         BigDecimal ten = new BigDecimal("10.00");
 
-        assertThrows(BankException.class, () -> bank.send(ann, from, ben.payeeAddress(), new BigDecimal("100.01"), ""));
-        assertThrows(BankException.class, () -> bank.send(ann, from, "@nobody.here", ten, ""));
-        assertThrows(BankException.class, () -> bank.send(ann, from, ann.payeeAddress(), ten, ""));
-        assertThrows(BankException.class, () -> bank.send(ben, from, admin.payeeAddress(), ten, ""));
+        assertThrows(BankException.class, () -> bank.send(ann, from, ben.payeeAddress(), new BigDecimal("100.01"), "", Category.OTHER));
+        assertThrows(BankException.class, () -> bank.send(ann, from, "@nobody.here", ten, "", Category.OTHER));
+        assertThrows(BankException.class, () -> bank.send(ann, from, ann.payeeAddress(), ten, "", Category.OTHER));
+        assertThrows(BankException.class, () -> bank.send(ben, from, admin.payeeAddress(), ten, "", Category.OTHER));
         assertThrows(BankException.class, () -> bank.moveBetweenOwn(ann, from, account(ben, 0), ten));
         assertThrows(BankException.class, () -> bank.moveBetweenOwn(ann, from, from, ten));
 
@@ -85,7 +85,7 @@ class BankTest {
         User carl = customer(Account.Type.PERSONAL);
 
         assertThrows(BankException.class,
-                () -> bank.send(ben, annsAccount, carl.payeeAddress(), new BigDecimal("10.00"), ""));
+                () -> bank.send(ben, annsAccount, carl.payeeAddress(), new BigDecimal("10.00"), "", Category.OTHER));
 
         assertBalance("100.00", ann, 0);
     }
@@ -95,7 +95,7 @@ class BankTest {
         Account from = account(ann, 0);
         Callable<Boolean> pay = () -> {
             try {
-                bank.send(ann, from, ben.payeeAddress(), new BigDecimal("30.00"), "");
+                bank.send(ann, from, ben.payeeAddress(), new BigDecimal("30.00"), "", Category.OTHER);
                 return true;
             } catch (BankException refused) {
                 return false;
@@ -158,7 +158,7 @@ class BankTest {
         bank.setFrozen(admin, account(ann, 0), true);
         BigDecimal ten = new BigDecimal("10.00");
 
-        assertThrows(BankException.class, () -> bank.send(ann, account(ann, 0), ben.payeeAddress(), ten, ""));
+        assertThrows(BankException.class, () -> bank.send(ann, account(ann, 0), ben.payeeAddress(), ten, "", Category.OTHER));
         assertThrows(BankException.class, () -> bank.moveBetweenOwn(ann, account(ann, 0), account(ann, 1), ten));
         assertThrows(BankException.class, () -> bank.payOut(admin, account(ann, 0), ten));
         bank.deposit(admin, account(ann, 0), ten);

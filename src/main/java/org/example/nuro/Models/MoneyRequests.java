@@ -68,7 +68,7 @@ public final class MoneyRequests {
                     throw answered();
                 }
                 Bank.move(connection, payer, from.id(), Bank.firstAccount(connection, row.getLong("requester_id")),
-                        row.getBigDecimal("amount"), row.getString("note"));
+                        row.getBigDecimal("amount"), row.getString("note"), Category.OTHER);
             }
             return update(connection, "UPDATE money_requests SET status = 'PAID' WHERE id = ?", request.id());
         });

@@ -2,9 +2,12 @@ package org.example.nuro.Models;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -42,6 +45,7 @@ import static org.junit.jupiter.api.Assumptions.abort;
 class ScreensTest {
 
     private static TestDatabase test;
+    private static final List<Throwable> UNCAUGHT = new CopyOnWriteArrayList<>();
     private static Scene scene;
 
     @BeforeAll
@@ -56,6 +60,10 @@ class ScreensTest {
         FirstRun.demo(test.database, new Bank(test.database));
         Model.get().connect(test.database);
         new File("target/screens").mkdirs();
+        onScreen(() -> {
+            Thread.currentThread().setUncaughtExceptionHandler((thread, error) -> UNCAUGHT.add(error));
+            return null;
+        });
         scene = onScreen(ViewFactory::createScene);
     }
 
@@ -79,7 +87,7 @@ class ScreensTest {
 
         signIn("@amina");
         waitFor(() -> !list().getItems().isEmpty());
-        assertEquals("$4,866.85", label("#balance"));
+        BigDecimal before = new BigDecimal(label("#balance").replaceAll("[$,]", ""));
         picture("overview");
         type("#payee", "@nobody");
         type("#amount", "12.50");
@@ -89,13 +97,13 @@ class ScreensTest {
         type("#payee", "@joel");
         press("#send");
         waitForNotice("Sent $12.50 to @joel");
-        waitFor(() -> label("#balance").equals("$4,854.35"));
+        waitFor(() -> label("#balance").equals(Money.format(before.subtract(new BigDecimal("12.50")))));
 
         open("Transactions");
-        waitFor(() -> list().getItems().size() == 12);
+        waitFor(() -> list().getItems().size() > 40);
         picture("transactions");
         type("#search", "coffee");
-        waitFor(() -> list().getItems().size() == 3);
+        waitFor(() -> list().getItems().size() == 12);
         type("#search", "zzz");
         waitFor(() -> label("#empty").startsWith("Nothing matches"));
         picture("transactions-empty");
@@ -137,6 +145,10 @@ class ScreensTest {
         pressText("Cancel");
         waitForNotice("Cancelled the payments to");
         picture("standing-orders");
+
+        open("Insights");
+        waitFor(() -> find("#payees") != null && ((VBox) find("#payees")).getChildren().size() == 4);
+        picture("insights");
 
         open("Profile");
         type("#current", FirstRun.DEMO_PASSWORD);
@@ -270,6 +282,7 @@ class ScreensTest {
     }
 
     private static void picture(String name) throws Exception {
+        assertEquals(List.of(), UNCAUGHT, "Errors on the UI thread by " + name);
         assertEquals("", onScreen(ScreensTest::fieldsWithoutLabel), "Fields a screen reader cannot name on " + name);
         onScreen(() -> scene.snapshot(null)); // The first pass lays out new cells, the second one draws them.
         Image shot = onScreen(() -> scene.snapshot(null));

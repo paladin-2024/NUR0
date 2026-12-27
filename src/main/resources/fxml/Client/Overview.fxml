@@ -39,10 +39,15 @@
             <VBox styleClass="form-field">
                 <Label text="Payee address" labelFor="${payee}" />
                 <TextField fx:id="payee" promptText="\@joel" />
+                <HBox fx:id="payees" spacing="6" />
             </VBox>
             <VBox styleClass="form-field">
                 <Label text="Amount in dollars" labelFor="${amount}" />
                 <TextField fx:id="amount" promptText="0.00" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="What it is for" labelFor="${category}" />
+                <ChoiceBox fx:id="category" />
             </VBox>
             <VBox styleClass="form-field">
                 <Label text="Note, optional" labelFor="${note}" />

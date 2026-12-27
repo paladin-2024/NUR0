@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Client.TransactionsController">
+    <Label styleClass="title" text="Transactions" />
+    <HBox spacing="12">
+        <TextField fx:id="search" promptText="Search by name or note" accessibleText="Search by name or note" HBox.hgrow="ALWAYS" />
+        <ChoiceBox fx:id="filter" minWidth="220" accessibleText="Show" />
+    </HBox>
+    <VBox styleClass="panel" style="-fx-padding: 8 0 8 0;" VBox.vgrow="ALWAYS">
+        <ListView fx:id="transactions" VBox.vgrow="ALWAYS">
+            <placeholder>
+                <VBox alignment="CENTER" spacing="20">
+                    <ImageView fitHeight="140" preserveRatio="true" smooth="true"><Image url="@../../images/statement.png" /></ImageView>
+                    <Label fx:id="empty" styleClass="quiet" />
+                </VBox>
+            </placeholder>
+        </ListView>
+    </VBox>
+</VBox>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Client.OverviewController">
+    <Label styleClass="title" text="Overview" />
+    <HBox spacing="24" VBox.vgrow="ALWAYS">
+        <VBox spacing="24" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" styleClass="dark, balance-card">
+                <VBox spacing="20" HBox.hgrow="ALWAYS">
+                    <VBox spacing="2">
+                        <Label styleClass="quiet" text="Total balance" />
+                        <Label fx:id="balance" styleClass="balance" text=" " />
+                    </VBox>
+                    <HBox spacing="32">
+                        <VBox spacing="2"><Label styleClass="quiet" text="In this month" /><Label fx:id="monthIn" styleClass="strong" text=" " /></VBox>
+                        <VBox spacing="2"><Label styleClass="quiet" text="Out this month" /><Label fx:id="monthOut" styleClass="strong" text=" " /></VBox>
+                    </HBox>
+                </VBox>
+                <ImageView fitHeight="148" preserveRatio="true" smooth="true"><Image url="@../../images/wallet.png" /></ImageView>
+            </HBox>
+            <VBox styleClass="panel, list-panel" VBox.vgrow="ALWAYS">
+                <Label styleClass="heading" text="Latest transactions" />
+                <ListView fx:id="transactions" VBox.vgrow="ALWAYS">
+                    <placeholder><Label styleClass="quiet" text="Payments and deposits will be listed here" /></placeholder>
+                </ListView>
+            </VBox>
+        </VBox>
+        <VBox minWidth="340" prefWidth="340" maxHeight="-Infinity" styleClass="panel">
+            <Label styleClass="heading" text="Send money" />
+            <VBox styleClass="form-field">
+                <Label text="From" labelFor="${from}" />
+                <ChoiceBox fx:id="from" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Payee address" labelFor="${payee}" />
+                <TextField fx:id="payee" promptText="\@joel" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Amount in dollars" labelFor="${amount}" />
+                <TextField fx:id="amount" promptText="0.00" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Note, optional" labelFor="${note}" />
+                <TextField fx:id="note" />
+            </VBox>
+            <Notice fx:id="notice" />
+            <Button fx:id="send" styleClass="primary" text="Send money" disable="true" defaultButton="true" onAction="#sendMoney" />
+        </VBox>
+    </HBox>
+</VBox>

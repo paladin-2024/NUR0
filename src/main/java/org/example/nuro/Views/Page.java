@@ -5,6 +5,9 @@ import org.example.nuro.Models.Role;
 
 /** The screens in the sidebar, in order. */
 public enum Page {
+    OVERVIEW("Overview", "home", "Client/Overview"),
+    TRANSACTIONS("Transactions", "list-bullet", "Client/Transactions"),
+    ACCOUNTS("Accounts", "credit-card", "Client/Accounts"),
     PROFILE("Profile", "user-circle", "Profile");
 
     public final String title;
@@ -18,6 +21,8 @@ public enum Page {
     }
 
     public static List<Page> of(Role role) {
-        return List.of(PROFILE);
+        return role == Role.ADMINISTRATOR
+                ? List.of(PROFILE)
+                : List.of(OVERVIEW, TRANSACTIONS, ACCOUNTS, PROFILE);
     }
 }

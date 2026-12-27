@@ -51,3 +51,16 @@ CREATE TABLE IF NOT EXISTS goals (
 );
 CREATE INDEX IF NOT EXISTS goals_owner ON goals (owner_id);
 ALTER TABLE transactions ADD COLUMN IF NOT EXISTS goal_id bigint REFERENCES goals;
+
+CREATE TABLE IF NOT EXISTS money_requests (
+    id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    requester_id bigint         NOT NULL REFERENCES users,
+    payer_id     bigint         NOT NULL REFERENCES users,
+    amount       numeric(14, 2) NOT NULL CHECK (amount > 0),
+    note         text           NOT NULL DEFAULT '',
+    status       text           NOT NULL DEFAULT 'WAITING' CHECK (status IN ('WAITING', 'PAID', 'DECLINED', 'WITHDRAWN')),
+    created_at   timestamptz    NOT NULL DEFAULT now(),
+    CHECK (requester_id <> payer_id)
+);
+CREATE INDEX IF NOT EXISTS money_requests_requester ON money_requests (requester_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS money_requests_payer ON money_requests (payer_id, created_at DESC);

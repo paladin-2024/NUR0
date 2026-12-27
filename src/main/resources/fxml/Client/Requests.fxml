@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Client.RequestsController">
+    <Label styleClass="title" text="Requests" />
+    <HBox spacing="24" fillHeight="false">
+        <VBox spacing="24" HBox.hgrow="ALWAYS">
+            <VBox styleClass="panel, list-panel">
+                <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-padding: 0 24 0 24;">
+                    <Label styleClass="heading" text="Waiting for you" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                    <Label text="Pay from" labelFor="${from}" minWidth="-Infinity" />
+                    <ChoiceBox fx:id="from" minWidth="190" maxWidth="190" />
+                </HBox>
+                <Notice fx:id="answerNotice" />
+                <VBox fx:id="received" />
+            </VBox>
+            <VBox styleClass="panel, list-panel">
+                <Label styleClass="heading" text="You asked" />
+                <VBox fx:id="sent" />
+            </VBox>
+        </VBox>
+        <VBox minWidth="340" prefWidth="340" styleClass="panel">
+            <HBox alignment="CENTER_LEFT">
+                <Label styleClass="heading" text="Ask for money" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                <ImageView fitHeight="96" preserveRatio="true" smooth="true"><Image url="@../../images/bell.png" /></ImageView>
+            </HBox>
+            <VBox styleClass="form-field">
+                <Label text="Payee address" labelFor="${payer}" />
+                <TextField fx:id="payer" promptText="\@joel" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Amount in dollars" labelFor="${amount}" />
+                <TextField fx:id="amount" promptText="0.00" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Note, optional" labelFor="${note}" />
+                <TextField fx:id="note" />
+            </VBox>
+            <Notice fx:id="notice" />
+            <Button fx:id="ask" styleClass="primary" text="Ask for money" defaultButton="true" onAction="#ask" />
+        </VBox>
+    </HBox>
+</VBox>

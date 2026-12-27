@@ -113,6 +113,19 @@ class ScreensTest {
         waitForNotice("Put $35.00 aside for New laptop");
         picture("goals");
 
+        open("Requests");
+        waitFor(() -> find("#received") != null && ((VBox) find("#received")).getChildren().size() == 2);
+        type("#payer", "@sarah");
+        type("#amount", "15");
+        press("#ask");
+        waitForNotice("Asked @sarah for $15.00");
+        waitFor(() -> ((VBox) find("#sent")).getChildren().size() == 2);
+        pressText("Pay");
+        waitFor(() -> all(Label.class).anyMatch(label -> label.getText().startsWith("Paid $")));
+        waitFor(() -> buttonWith("Pay") != null && all(Label.class).anyMatch(label -> label.getText().equals("Paid")));
+        waitFor(() -> all(ToggleButton.class).anyMatch(item -> item.getText().equals("Requests (1)")));
+        picture("requests");
+
         open("Profile");
         type("#current", FirstRun.DEMO_PASSWORD);
         type("#next", "short");
@@ -179,7 +192,7 @@ class ScreensTest {
     private static void open(String page) throws Exception {
         onScreen(() -> {
             scene.getRoot().lookupAll(".nav-item").stream()
-                    .filter(node -> node instanceof ToggleButton item && item.getText().equals(page))
+                    .filter(node -> node instanceof ToggleButton item && item.getText().startsWith(page))
                     .forEach(node -> ((ToggleButton) node).fire());
             return null;
         });
@@ -213,7 +226,7 @@ class ScreensTest {
     }
 
     private static void waitForNotice(String start) throws Exception {
-        waitFor(() -> find("#notice").isVisible() && find("#notice").lookupAll(".label").stream()
+        waitFor(() -> find("#notice") != null && find("#notice").isVisible() && find("#notice").lookupAll(".label").stream()
                 .anyMatch(node -> ((Label) node).getText().startsWith(start)));
     }
 

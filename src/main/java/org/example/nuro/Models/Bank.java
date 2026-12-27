@@ -169,14 +169,13 @@ public final class Bank {
             throw new BankException("That is your own address. Use Accounts to move money between your accounts");
         }
         database.transaction(connection -> {
-            try (PreparedStatement query = prepare(connection, """
-                    SELECT a.id FROM accounts a JOIN users u ON u.id = a.owner_id
-                    WHERE u.payee_address = ? ORDER BY a.id LIMIT 1""", payee);
+            try (PreparedStatement query = prepare(connection,
+                    "SELECT id FROM users WHERE payee_address = ? AND role = 'CUSTOMER'", payee);
                  ResultSet row = query.executeQuery()) {
                 if (!row.next()) {
-                    throw new BankException("No customer uses " + payee + ". Check the address and try again");
+                    throw unknownPayee(payee);
                 }
-                return move(connection, sender, from.id(), row.getLong(1), amount, note);
+                return move(connection, sender, from.id(), firstAccount(connection, row.getLong(1)), amount, note);
             }
         });
     }
@@ -203,6 +202,19 @@ public final class Bank {
         update(connection, "UPDATE accounts SET balance = balance + ? WHERE id = ?", amount, to);
         return update(connection, "INSERT INTO transactions (from_account, to_account, amount, note) VALUES (?, ?, ?, ?)",
                 from, to, amount, note.strip());
+    }
+
+    static BankException unknownPayee(String payeeAddress) {
+        return new BankException("No customer uses " + payeeAddress + ". Check the address and try again");
+    }
+
+    /** Where money sent to a person lands. Every customer has at least one account. */
+    static long firstAccount(Connection connection, long owner) throws SQLException {
+        try (PreparedStatement query = prepare(connection, "SELECT min(id) FROM accounts WHERE owner_id = ?", owner);
+             ResultSet row = query.executeQuery()) {
+            row.next();
+            return row.getLong(1);
+        }
     }
 
     static void requireOwner(Connection connection, User owner, long account) throws SQLException {
@@ -349,7 +361,7 @@ public final class Bank {
     }
 
     /** People leave out the @ or type capitals; both still mean the same address. */
-    private static String normalise(String payeeAddress) {
+    static String normalise(String payeeAddress) {
         String address = payeeAddress.strip().toLowerCase(Locale.ROOT);
         return address.startsWith("@") ? address : "@" + address;
     }

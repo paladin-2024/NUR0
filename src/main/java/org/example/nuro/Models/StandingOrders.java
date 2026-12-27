@@ -3,6 +3,8 @@ package org.example.nuro.Models;
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Savepoint;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -94,12 +96,19 @@ public final class StandingOrders {
                 User owner = new User(row.getLong("owner_id"), row.getString("payee_address"),
                         row.getString("first_name"), row.getString("last_name"), Role.valueOf(row.getString("role")));
                 String problem = null;
+                Savepoint beforePayment = connection.setSavepoint();
                 try {
                     Bank.move(connection, owner, row.getLong("from_account"),
                             Bank.firstAccount(connection, row.getLong("payee_id")), row.getBigDecimal("amount"),
                             row.getString("note"), Category.OTHER);
                 } catch (BankException refused) { // Thrown before anything is written, so the order can still move on.
                     problem = refused.getMessage();
+                } catch (SQLException e) {
+                    if (!Database.isTooMuch(e)) {
+                        throw e;
+                    }
+                    connection.rollback(beforePayment);
+                    problem = Database.TOO_MUCH;
                 }
                 int runs = row.getInt("runs") + 1;
                 LocalDate next = StandingOrder.Every.valueOf(row.getString("every"))

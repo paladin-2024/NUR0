@@ -17,6 +17,8 @@ public final class Database {
         T run(Connection connection) throws SQLException;
     }
 
+    static final String TOO_MUCH = "That is more than the receiving account can hold";
+
     private final String url;
     private final String user;
     private final String password;
@@ -53,8 +55,16 @@ public final class Database {
                 throw e;
             }
         } catch (SQLException e) {
+            if (isTooMuch(e)) {
+                throw new BankException(TOO_MUCH);
+            }
             throw new IllegalStateException(e);
         }
+    }
+
+    /** The balance would no longer fit its column. */
+    static boolean isTooMuch(SQLException e) {
+        return "22003".equals(e.getSQLState());
     }
 
     void createTables() {

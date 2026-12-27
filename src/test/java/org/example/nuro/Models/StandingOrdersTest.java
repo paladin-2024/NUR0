@@ -69,6 +69,20 @@ class StandingOrdersTest {
     }
 
     @Test
+    void aPayeeWhoCannotHoldMoreDoesNotStopTheOtherOrders() {
+        create("10.00", StandingOrder.Every.MONTH);
+        people.bank.deposit(people.admin, people.account(people.ben), new BigDecimal("999999999999.99"));
+        assertThrows(BankException.class, () -> people.bank.send(people.ann, people.account(people.ann), "@ben",
+                new BigDecimal("10.00"), "", Category.OTHER));
+
+        orders.runDue(JAN_31);
+
+        assertBalance("100.00");
+        assertEquals(Database.TOO_MUCH, only().lastProblem());
+        assertEquals(LocalDate.of(2027, 2, 28), only().nextOn());
+    }
+
+    @Test
     void twoAppsAtOncePayOnce() throws Exception {
         create("10.00", StandingOrder.Every.MONTH);
         Callable<Void> run = () -> {

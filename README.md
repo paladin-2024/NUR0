@@ -66,11 +66,24 @@ NURO_DEMO=1 NURO_DB_URL=jdbc:postgresql://localhost:5434/nuro_demo ./mvnw javafx
 - Passwords are stored as salted PBKDF2 hashes, and anyone can change their own from Profile
 - Nobody can spend more than an account holds, even from two windows at once
 
+## Screens
+
+### Customers
+
 | | |
 |---|---|
-| ![Insights](docs/insights.png) | ![Goals](docs/goals.png) |
-| ![Requests](docs/requests.png) | ![Transactions](docs/transactions.png) |
-| ![Bank overview](docs/bank.png) | ![Bank activity](docs/activity.png) |
+| **Sign in**<br>![Sign-in page with account type, payee address and password](docs/sign-in.png) | **Transactions**<br>![Searchable list of transactions with a Save as CSV button](docs/transactions.png) |
+| **Accounts**<br>![Three accounts with their balances and a form to move money between them](docs/accounts.png) | **Goals**<br>![Two savings goals with progress bars and a form to put money aside](docs/goals.png) |
+| **Requests**<br>![Requests waiting for an answer, requests sent and a form to ask for money](docs/requests.png) | **Standing orders**<br>![Repeating payments with their next dates and a form to set one up](docs/standing-orders.png) |
+| **Insights**<br>![Six-month chart of money in and out, spending by category and people paid most](docs/insights.png) | **Profile**<br>![Name, payee address and a form to change the password](docs/profile.png) |
+
+### Administrators
+
+| | |
+|---|---|
+| **Overview**<br>![What the bank holds, a weekly chart of payments and frozen accounts](docs/bank.png) | **Activity**<br>![Searchable log of money moving through the bank](docs/activity.png) |
+| **Clients**<br>![Table of clients with the balance of each account](docs/clients.png) | **Client**<br>![One client with buttons to freeze accounts, open accounts and reset the password](docs/client.png) |
+| **New client**<br>![Form to add a client and choose which accounts to open](docs/new-client.png) | **Cash desk**<br>![Form to deposit or pay out cash](docs/cash-desk.png) |
 
 ## Settings
 

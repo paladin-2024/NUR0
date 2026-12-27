@@ -1,0 +1,20 @@
+# Local database for NURO: docker compose up -d --wait
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: nuro
+      POSTGRES_USER: nuro
+      POSTGRES_PASSWORD: ${NURO_DB_PASSWORD:-nuro}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - nuro-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the socket answers during first-time setup, before the server is ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "nuro"]
+      interval: 1s
+      retries: 30
+
+volumes:
+  nuro-data:

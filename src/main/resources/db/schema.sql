@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS users (
+    id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    payee_address text        NOT NULL UNIQUE CHECK (payee_address ~ '^@[a-z0-9._]{3,30}$'),
+    first_name    text        NOT NULL CHECK (first_name <> ''),
+    last_name     text        NOT NULL CHECK (last_name <> ''),
+    password_hash text        NOT NULL,
+    role          text        NOT NULL CHECK (role IN ('CUSTOMER', 'ADMINISTRATOR')),
+    created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- The id is the account number customers see.
+CREATE TABLE IF NOT EXISTS accounts (
+    id         bigint GENERATED ALWAYS AS IDENTITY (START WITH 4000100001) PRIMARY KEY,
+    owner_id   bigint         NOT NULL REFERENCES users,
+    type       text           NOT NULL CHECK (type IN ('PERSONAL', 'BUSINESS', 'SAVINGS')),
+    balance    numeric(14, 2) NOT NULL DEFAULT 0 CHECK (balance >= 0),
+    created_at timestamptz    NOT NULL DEFAULT now(),
+    UNIQUE (owner_id, type)
+);
+
+-- from_account is null for a cash deposit made by an administrator.
+CREATE TABLE IF NOT EXISTS transactions (
+    id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    from_account bigint REFERENCES accounts,
+    to_account   bigint         NOT NULL REFERENCES accounts,
+    amount       numeric(14, 2) NOT NULL CHECK (amount > 0),
+    note         text           NOT NULL DEFAULT '',
+    created_at   timestamptz    NOT NULL DEFAULT now(),
+    CHECK (from_account IS DISTINCT FROM to_account)
+);
+
+CREATE INDEX IF NOT EXISTS transactions_from ON transactions (from_account, created_at DESC);
+CREATE INDEX IF NOT EXISTS transactions_to ON transactions (to_account, created_at DESC);

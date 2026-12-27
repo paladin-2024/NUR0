@@ -1,6 +1,7 @@
 module org.example.nuro {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.sql;
 
     opens org.example.nuro.Controllers to javafx.fxml;
     exports org.example.nuro;

@@ -123,6 +123,7 @@ class ScreensTest {
         pressText("Pay");
         waitFor(() -> all(Label.class).anyMatch(label -> label.getText().startsWith("Paid $")));
         waitFor(() -> buttonWith("Pay") != null && all(Label.class).anyMatch(label -> label.getText().equals("Paid")));
+        waitFor(() -> all(ToggleButton.class).anyMatch(item -> item.getText().equals("Requests (1)")));
         picture("requests");
 
         open("Profile");

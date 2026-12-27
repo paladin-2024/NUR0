@@ -47,6 +47,7 @@ public class RequestsController {
 
     private void refresh() {
         Background.run(() -> new Loaded(requests.list(user), bank.accounts(user)), loaded -> {
+            Model.get().requestsWaiting().set(loaded.requests().stream().filter(MoneyRequest::needsAnswer).count());
             int selected = Math.max(0, from.getSelectionModel().getSelectedIndex());
             from.getItems().setAll(loaded.accounts());
             from.getSelectionModel().select(selected);

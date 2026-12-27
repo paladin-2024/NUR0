@@ -1,5 +1,8 @@
 package org.example.nuro.Models;
 
+import javafx.beans.property.LongProperty;
+import javafx.beans.property.SimpleLongProperty;
+
 /** The bank and the person signed in to it, shared by every screen. */
 public final class Model {
 
@@ -9,6 +12,7 @@ public final class Model {
     private Bank bank;
     private Goals goals;
     private MoneyRequests requests;
+    private final LongProperty requestsWaiting = new SimpleLongProperty();
     private User user;
 
     private Model() {
@@ -38,6 +42,11 @@ public final class Model {
         return requests;
     }
 
+    /** How many requests the signed-in customer still has to answer. Set it from the UI thread. */
+    public LongProperty requestsWaiting() {
+        return requestsWaiting;
+    }
+
     /** Creates the tables and first users when they are missing. Blocks like every bank call. */
     public void prepare() {
         FirstRun.prepare(database, bank);
@@ -49,5 +58,6 @@ public final class Model {
 
     public void setUser(User user) {
         this.user = user;
+        requestsWaiting.set(0);
     }
 }

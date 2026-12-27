@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Admin.ClientController">
+    <HBox spacing="16" alignment="CENTER_LEFT">
+        <Button styleClass="small" text="All clients" onAction="#back">
+            <graphic><Icon name="arrow-left" /></graphic>
+        </Button>
+        <Label fx:id="name" styleClass="title" />
+        <Label fx:id="address" styleClass="quiet" />
+    </HBox>
+    <HBox spacing="24" fillHeight="false">
+        <VBox styleClass="panel, list-panel" HBox.hgrow="ALWAYS">
+            <Label styleClass="heading" text="Accounts" />
+            <VBox fx:id="rows" />
+            <HBox fx:id="openAccounts" spacing="8" style="-fx-padding: 0 24 16 24;" />
+            <Notice fx:id="accountNotice" />
+        </VBox>
+        <VBox minWidth="340" prefWidth="340" styleClass="panel">
+            <HBox alignment="CENTER_LEFT">
+                <Label styleClass="heading" text="Reset password" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                <ImageView fitHeight="96" preserveRatio="true" smooth="true"><Image url="@../../images/lock.png" /></ImageView>
+            </HBox>
+            <Label styleClass="quiet" text="This also lets the client back in after too many wrong passwords" wrapText="true" minHeight="-Infinity" />
+            <VBox styleClass="form-field">
+                <Label text="New password, 8 characters or more" labelFor="${password}" />
+                <PasswordField fx:id="password" />
+            </VBox>
+            <Notice fx:id="notice" />
+            <Button fx:id="reset" styleClass="primary" text="Reset password" defaultButton="true" onAction="#resetPassword" />
+        </VBox>
+    </HBox>
+</VBox>

@@ -1,14 +1,11 @@
 module org.example.nuro {
     requires javafx.controls;
     requires javafx.fxml;
-    requires javafx.web;
-    requires de.jensd.fx.glyphs.fontawesome;
     requires java.sql;
-    requires org.xerial.sqlitejdbc;
 
-    opens org.example.nuro to javafx.fxml;
+    opens org.example.nuro.Controllers to javafx.fxml;
+    opens org.example.nuro.Controllers.Admin to javafx.fxml;
+    opens org.example.nuro.Controllers.Client to javafx.fxml;
     exports org.example.nuro;
-    exports org.example.nuro.Controllers;
-    exports org.example.nuro.Models;
-    exports org.example.nuro.Views;
+    opens org.example.nuro.Views to javafx.fxml;
 }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<HBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.nuro.Controllers.ShellController">
+    <VBox minWidth="240" prefWidth="240" styleClass="dark, sidebar">
+        <HBox styleClass="brand">
+            <Icon name="building-library" />
+            <Label styleClass="wordmark" text="NURO Bank" />
+        </HBox>
+        <VBox fx:id="nav" spacing="4" VBox.vgrow="ALWAYS" />
+        <VBox styleClass="person">
+            <Label fx:id="name" styleClass="strong" />
+            <Label fx:id="address" styleClass="quiet" />
+        </VBox>
+        <Button styleClass="nav-item" text="Sign out" onAction="#signOut">
+            <graphic><Icon name="arrow-right-start-on-rectangle" /></graphic>
+        </Button>
+    </VBox>
+    <ScrollPane fx:id="content" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" HBox.hgrow="ALWAYS" />
+</HBox>

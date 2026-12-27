@@ -15,9 +15,10 @@
                         <Label styleClass="quiet" text="Total balance" />
                         <Label fx:id="balance" styleClass="balance" text=" " />
                     </VBox>
-                    <HBox spacing="32">
-                        <VBox spacing="2"><Label styleClass="quiet" text="In this month" /><Label fx:id="monthIn" styleClass="strong" text=" " /></VBox>
-                        <VBox spacing="2"><Label styleClass="quiet" text="Out this month" /><Label fx:id="monthOut" styleClass="strong" text=" " /></VBox>
+                    <HBox spacing="24">
+                        <VBox spacing="2"><Label minWidth="-Infinity" styleClass="quiet" text="In this month" /><Label fx:id="monthIn" styleClass="strong" text=" " /></VBox>
+                        <VBox spacing="2"><Label minWidth="-Infinity" styleClass="quiet" text="Out this month" /><Label fx:id="monthOut" styleClass="strong" text=" " /></VBox>
+                        <VBox spacing="2"><Label minWidth="-Infinity" styleClass="quiet" text="In goals" /><Label fx:id="setAside" styleClass="strong" text=" " /></VBox>
                     </HBox>
                 </VBox>
                 <ImageView fitHeight="148" preserveRatio="true" smooth="true"><Image url="@../../images/wallet.png" /></ImageView>

@@ -7,6 +7,7 @@ public final class Model {
 
     private Database database;
     private Bank bank;
+    private Goals goals;
     private User user;
 
     private Model() {
@@ -16,6 +17,7 @@ public final class Model {
     void connect(Database database) {
         this.database = database;
         bank = new Bank(database);
+        goals = new Goals(database);
     }
 
     public static Model get() {
@@ -24,6 +26,10 @@ public final class Model {
 
     public Bank bank() {
         return bank;
+    }
+
+    public Goals goals() {
+        return goals;
     }
 
     /** Creates the tables and first users when they are missing. Blocks like every bank call. */

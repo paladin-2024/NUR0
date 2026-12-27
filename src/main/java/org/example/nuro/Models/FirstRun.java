@@ -65,6 +65,11 @@ final class FirstRun {
         bank.send(joel, joels, "@sarah", new BigDecimal("110.00"), "Bike repair");
         bank.moveBetweenOwn(amina, aminas.get(0), aminas.get(2), new BigDecimal("400.00"));
 
+        Goals goals = new Goals(database);
+        goals.create(amina, "New laptop", new BigDecimal("1500.00"));
+        goals.create(amina, "Trip to Kigali", new BigDecimal("400.00"));
+        goals.putAside(amina, goals.list(amina).get(0), aminas.get(2), new BigDecimal("250.00"));
+
         // Spread the history out, so the statement does not show everything in the same minute.
         database.transaction(connection -> {
             try (Statement statement = connection.createStatement()) {

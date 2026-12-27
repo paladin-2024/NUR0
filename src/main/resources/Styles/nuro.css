@@ -158,6 +158,13 @@
 .transaction .amount { -fx-font-family: "IBM Plex Sans Medium"; -fx-font-size: 15px; }
 .list-view:focus-visible, .table-view:focus-visible { -fx-border-color: -forest; -fx-border-width: 2; -fx-border-radius: 8; }
 
+.goal { -fx-padding: 16 24 16 24; -fx-background-color: transparent; -fx-text-fill: -text; }
+.goal:filled { -fx-border-color: -hairline transparent transparent transparent; }
+.goal:filled:hover { -fx-background-color: -hover; }
+.goal:filled:selected { -fx-background-color: -lime; }
+.progress-bar > .track { -fx-background-color: rgba(19, 42, 19, 0.14); -fx-background-radius: 4; -fx-background-insets: 0; }
+.progress-bar > .bar { -fx-background-color: -forest; -fx-background-radius: 4; -fx-background-insets: 0; -fx-padding: 4; }
+
 .tag { -fx-background-color: -ground; -fx-background-radius: 6; -fx-padding: 2 8 2 8; }
 .account-row { -fx-padding: 18 24 18 24; -fx-border-color: -hairline transparent transparent transparent; }
 

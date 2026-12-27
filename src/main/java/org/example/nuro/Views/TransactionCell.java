@@ -1,8 +1,5 @@
 package org.example.nuro.Views;
 
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -18,7 +15,6 @@ import org.example.nuro.Models.Transaction;
 public class TransactionCell extends ListCell<Transaction> {
 
     public static final double HEIGHT = 64;
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH);
 
     private final StackPane badge = new StackPane();
     private final Label party = new Label();
@@ -71,7 +67,7 @@ public class TransactionCell extends ListCell<Transaction> {
         String category = transaction.category() == Category.OTHER ? "" : transaction.category().toString();
         note.setText(transaction.note().isEmpty() ? category : transaction.note());
         note.setManaged(!note.getText().isEmpty());
-        date.setText(transaction.at().atZoneSameInstant(ZoneId.systemDefault()).format(DATE));
+        date.setText(Dates.time(transaction.at()));
         amount.setText(sign + Money.format(transaction.amount()));
         setGraphic(line);
     }

@@ -350,7 +350,7 @@ public final class Bank {
         });
     }
 
-    private static void requireAdministrator(User user) {
+    static void requireAdministrator(User user) {
         if (user.role() != Role.ADMINISTRATOR) {
             throw new BankException("Only an administrator can do that");
         }

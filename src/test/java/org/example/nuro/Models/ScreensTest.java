@@ -24,6 +24,7 @@ import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.TableColumnBase;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
@@ -168,6 +169,10 @@ class ScreensTest {
             return null;
         });
         signIn("@admin");
+        waitFor(() -> label("#held").startsWith("$"));
+        picture("bank");
+
+        open("Clients");
         waitFor(() -> find("#clients") != null && !((TableView<?>) find("#clients")).getItems().isEmpty());
         picture("clients");
         onScreen(() -> {
@@ -204,6 +209,10 @@ class ScreensTest {
         press("#deposit");
         waitForNotice("Deposited $75.00 for");
         picture("cash-desk");
+
+        open("Activity");
+        waitFor(() -> find("#activity") != null && ((TableView<?>) find("#activity")).getItems().size() > 40);
+        picture("activity");
     }
 
     private static void signIn(String address) throws Exception {
@@ -283,6 +292,7 @@ class ScreensTest {
 
     private static void picture(String name) throws Exception {
         assertEquals(List.of(), UNCAUGHT, "Errors on the UI thread by " + name);
+        assertTrue(onScreen(ScreensTest::columnsFit), "A table column is squeezed or out of view on " + name);
         assertEquals("", onScreen(ScreensTest::fieldsWithoutLabel), "Fields a screen reader cannot name on " + name);
         onScreen(() -> scene.snapshot(null)); // The first pass lays out new cells, the second one draws them.
         Image shot = onScreen(() -> scene.snapshot(null));
@@ -293,6 +303,13 @@ class ScreensTest {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         image.setRGB(0, 0, width, height, pixels, 0, width);
         assertTrue(ImageIO.write(image, "png", new File("target/screens/" + name + ".png")));
+    }
+
+    private static boolean columnsFit() {
+        return all(TableView.class).allMatch(table -> {
+            var widths = ((TableView<?>) table).getColumns().stream().mapToDouble(TableColumnBase::getWidth).summaryStatistics();
+            return widths.getMin() >= 100 && widths.getSum() <= table.getWidth();
+        });
     }
 
     private static String fieldsWithoutLabel() {

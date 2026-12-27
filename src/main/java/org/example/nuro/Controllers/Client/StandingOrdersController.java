@@ -1,9 +1,7 @@
 package org.example.nuro.Controllers.Client;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -23,12 +21,11 @@ import org.example.nuro.Models.StandingOrder;
 import org.example.nuro.Models.StandingOrders;
 import org.example.nuro.Models.User;
 import org.example.nuro.Views.Background;
+import org.example.nuro.Views.Dates;
 import org.example.nuro.Views.Icon;
 import org.example.nuro.Views.Notice;
 
 public class StandingOrdersController {
-
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
     private record Loaded(List<StandingOrder> orders, List<Account> accounts) {
     }
@@ -52,7 +49,7 @@ public class StandingOrdersController {
         every.getItems().setAll(StandingOrder.Every.values());
         every.setValue(StandingOrder.Every.MONTH);
         first.setValue(LocalDate.now().plusDays(1));
-        first.setConverter(new LocalDateStringConverter(DATE, DATE));
+        first.setConverter(new LocalDateStringConverter(Dates.DAY, Dates.DAY));
         first.setEditable(false); // Picking a day avoids guessing between 3/4 and 4/3.
         refresh();
     }
@@ -71,7 +68,7 @@ public class StandingOrdersController {
     private HBox row(StandingOrder order) {
         Label name = new Label(order.payeeName());
         name.getStyleClass().add("strong");
-        Label detail = new Label(order.every() + " from " + order.from() + ", next on " + DATE.format(order.nextOn()));
+        Label detail = new Label(order.every() + " from " + order.from() + ", next on " + Dates.DAY.format(order.nextOn()));
         detail.getStyleClass().add("quiet");
         VBox text = new VBox(2, name, detail);
         if (order.lastProblem() != null) {
@@ -129,7 +126,7 @@ public class StandingOrdersController {
             payee.clear();
             amount.clear();
             note.clear();
-            notice.success("Set up. The first payment is on " + DATE.format(day));
+            notice.success("Set up. The first payment is on " + Dates.DAY.format(day));
             refresh();
         }, notice::error);
     }

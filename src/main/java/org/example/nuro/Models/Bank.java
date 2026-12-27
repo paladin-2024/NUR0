@@ -96,7 +96,7 @@ public final class Bank {
         return database.transaction(connection -> {
             List<Transaction> transactions = new ArrayList<>();
             try (PreparedStatement query = prepare(connection, """
-                    SELECT t.created_at, t.amount, t.note,
+                    SELECT t.created_at, t.amount, t.note, g.name AS goal,
                            f.type AS from_type, f.owner_id AS from_owner, fu.first_name || ' ' || fu.last_name AS from_name,
                            d.type AS to_type, d.owner_id AS to_owner, du.first_name || ' ' || du.last_name AS to_name
                     FROM transactions t
@@ -104,6 +104,7 @@ public final class Bank {
                     LEFT JOIN users du ON du.id = d.owner_id
                     LEFT JOIN accounts f ON f.id = t.from_account
                     LEFT JOIN users fu ON fu.id = f.owner_id
+                    LEFT JOIN goals g ON g.id = t.goal_id
                     WHERE ? IN (f.owner_id, d.owner_id)
                     ORDER BY t.created_at DESC, t.id DESC
                     LIMIT 500""", owner.id());
@@ -121,7 +122,12 @@ public final class Bank {
         boolean received = row.getLong("to_owner") == owner.id();
         Transaction.Direction direction;
         String party;
-        if (sent && received) {
+        String goal = row.getString("goal");
+        if (goal != null) {
+            direction = Transaction.Direction.BETWEEN_OWN;
+            party = sent ? Account.Type.valueOf(row.getString("from_type")) + " to " + goal
+                    : goal + " to " + Account.Type.valueOf(row.getString("to_type"));
+        } else if (sent && received) {
             direction = Transaction.Direction.BETWEEN_OWN;
             party = Account.Type.valueOf(row.getString("from_type")) + " to "
                     + Account.Type.valueOf(row.getString("to_type"));
@@ -136,7 +142,7 @@ public final class Bank {
                 direction, row.getBigDecimal("amount"));
     }
 
-    /** Money in and out this calendar month, leaving out moves between the customer's own accounts. */
+    /** Money in and out this calendar month, leaving out moves between the customer's own accounts and goals. */
     public MonthTotals monthTotals(User owner) {
         return database.transaction(connection -> {
             try (PreparedStatement query = prepare(connection, """
@@ -147,7 +153,8 @@ public final class Bank {
                     LEFT JOIN accounts f ON f.id = t.from_account
                     WHERE t.created_at >= date_trunc('month', now())
                       AND ? IN (f.owner_id, d.owner_id)
-                      AND f.owner_id IS DISTINCT FROM d.owner_id""", owner.id(), owner.id(), owner.id());
+                      AND f.owner_id IS DISTINCT FROM d.owner_id
+                      AND t.goal_id IS NULL""", owner.id(), owner.id(), owner.id());
                  ResultSet row = query.executeQuery()) {
                 row.next();
                 return new MonthTotals(row.getBigDecimal(1), row.getBigDecimal(2));
@@ -184,7 +191,7 @@ public final class Bank {
         });
     }
 
-    private static int move(Connection connection, User owner, long from, long to, BigDecimal amount, String note)
+    static int move(Connection connection, User owner, long from, long to, BigDecimal amount, String note)
             throws SQLException {
         // Locking both rows in id order stops double spending, and two opposite payments from deadlocking.
         try (PreparedStatement lock = prepare(connection,
@@ -198,7 +205,7 @@ public final class Bank {
                 from, to, amount, note.strip());
     }
 
-    private static void requireOwner(Connection connection, User owner, long account) throws SQLException {
+    static void requireOwner(Connection connection, User owner, long account) throws SQLException {
         try (PreparedStatement query = prepare(connection,
                 "SELECT 1 FROM accounts WHERE id = ? AND owner_id = ?", account, owner.id());
              ResultSet row = query.executeQuery()) {
@@ -209,7 +216,7 @@ public final class Bank {
     }
 
     /** The one place money leaves an account, so the frozen and balance checks cannot be skipped. */
-    private static void take(Connection connection, long account, BigDecimal amount) throws SQLException {
+    static void take(Connection connection, long account, BigDecimal amount) throws SQLException {
         try (PreparedStatement query = prepare(connection,
                 "SELECT balance, frozen FROM accounts WHERE id = ? FOR UPDATE", account);
              ResultSet row = query.executeQuery()) {

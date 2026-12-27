@@ -38,3 +38,16 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until timestamptz;
 ALTER TABLE accounts ADD COLUMN IF NOT EXISTS frozen boolean NOT NULL DEFAULT false;
 -- to_account is null when cash is paid out.
 ALTER TABLE transactions ALTER COLUMN to_account DROP NOT NULL;
+
+-- Money in a goal has left the account, so it cannot be spent by accident.
+CREATE TABLE IF NOT EXISTS goals (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    owner_id   bigint         NOT NULL REFERENCES users,
+    name       text           NOT NULL CHECK (name <> ''),
+    target     numeric(14, 2) NOT NULL CHECK (target > 0),
+    saved      numeric(14, 2) NOT NULL DEFAULT 0 CHECK (saved >= 0),
+    closed     boolean        NOT NULL DEFAULT false,
+    created_at timestamptz    NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS goals_owner ON goals (owner_id);
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS goal_id bigint REFERENCES goals;

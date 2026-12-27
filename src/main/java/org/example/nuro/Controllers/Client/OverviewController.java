@@ -12,6 +12,8 @@ import org.example.nuro.Models.Account;
 import org.example.nuro.Models.Bank;
 import org.example.nuro.Models.BankException;
 import org.example.nuro.Models.Client;
+import org.example.nuro.Models.Goal;
+import org.example.nuro.Models.Goals;
 import org.example.nuro.Models.Model;
 import org.example.nuro.Models.Money;
 import org.example.nuro.Models.Transaction;
@@ -22,15 +24,18 @@ import org.example.nuro.Views.TransactionCell;
 
 public class OverviewController {
 
-    private record Overview(List<Account> accounts, Bank.MonthTotals month, List<Transaction> transactions) {
+    private record Overview(List<Account> accounts, Bank.MonthTotals month, List<Transaction> transactions,
+                            BigDecimal setAside) {
     }
 
     private final Bank bank = Model.get().bank();
+    private final Goals goals = Model.get().goals();
     private final User user = Model.get().user();
 
     @FXML private Label balance;
     @FXML private Label monthIn;
     @FXML private Label monthOut;
+    @FXML private Label setAside;
     @FXML private ListView<Transaction> transactions;
     @FXML private ChoiceBox<Account> from;
     @FXML private TextField payee;
@@ -47,7 +52,8 @@ public class OverviewController {
     }
 
     private void refresh() {
-        Background.run(() -> new Overview(bank.accounts(user), bank.monthTotals(user), bank.transactions(user)),
+        Background.run(() -> new Overview(bank.accounts(user), bank.monthTotals(user), bank.transactions(user),
+                        goals.list(user).stream().map(Goal::saved).reduce(BigDecimal.ZERO, BigDecimal::add)),
                 this::show, notice::error);
     }
 
@@ -55,6 +61,7 @@ public class OverviewController {
         balance.setText(Money.format(new Client(user, overview.accounts()).total()));
         monthIn.setText(Money.format(overview.month().in()));
         monthOut.setText(Money.format(overview.month().out()));
+        setAside.setText(Money.format(overview.setAside()));
         transactions.getItems().setAll(overview.transactions());
         int selected = Math.max(0, from.getSelectionModel().getSelectedIndex());
         from.getItems().setAll(overview.accounts());

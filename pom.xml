@@ -48,7 +48,7 @@
                 <version>3.5.6</version>
                 <configuration>
                     <!-- Each test class makes its own schema, so they can run side by side. -->
-                    <forkCount>2</forkCount>
+                    <forkCount>4</forkCount>
                     <!-- As a module, like the real app, so a missing "opens" fails here first. -->
                     <argLine>--add-modules java.desktop --add-reads org.example.nuro=java.desktop</argLine>
                 </configuration>

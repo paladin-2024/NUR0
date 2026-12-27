@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Client.GoalsController">
+    <Label styleClass="title" text="Goals" />
+    <HBox spacing="24" VBox.vgrow="ALWAYS">
+        <VBox spacing="24" HBox.hgrow="ALWAYS">
+            <VBox styleClass="panel, list-panel" VBox.vgrow="ALWAYS">
+                <Label styleClass="heading" text="Saving for" />
+                <ListView fx:id="list" minHeight="180" VBox.vgrow="ALWAYS">
+                    <placeholder>
+                        <VBox alignment="CENTER" spacing="16">
+                            <ImageView fitHeight="110" preserveRatio="true" smooth="true"><Image url="@../../images/goal.png" /></ImageView>
+                            <Label styleClass="quiet" text="Name something you are saving for below, then put money aside for it" wrapText="true" />
+                        </VBox>
+                    </placeholder>
+                </ListView>
+            </VBox>
+            <VBox styleClass="panel">
+                <Label styleClass="heading" text="New goal" />
+                <HBox spacing="12" alignment="BOTTOM_LEFT">
+                    <VBox styleClass="form-field" HBox.hgrow="ALWAYS">
+                        <Label text="Saving for" labelFor="${name}" />
+                        <TextField fx:id="name" promptText="School fees" />
+                    </VBox>
+                    <VBox styleClass="form-field" minWidth="150" prefWidth="150">
+                        <Label text="Target in dollars" labelFor="${target}" />
+                        <TextField fx:id="target" promptText="0.00" />
+                    </VBox>
+                    <Button fx:id="create" styleClass="secondary" text="Add goal" minWidth="100" maxHeight="40" disable="true" onAction="#createGoal" />
+                </HBox>
+                <Notice fx:id="newGoalNotice" />
+            </VBox>
+        </VBox>
+        <VBox fx:id="selectedPanel" minWidth="340" prefWidth="340" maxHeight="-Infinity" styleClass="panel">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label fx:id="selectedName" styleClass="heading" wrapText="true" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                <ImageView fitHeight="96" preserveRatio="true" smooth="true"><Image url="@../../images/goal.png" /></ImageView>
+            </HBox>
+            <VBox styleClass="form-field">
+                <Label text="Account" labelFor="${account}" />
+                <ChoiceBox fx:id="account" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Amount in dollars" labelFor="${amount}" />
+                <TextField fx:id="amount" promptText="0.00" />
+            </VBox>
+            <Notice fx:id="notice" />
+            <Button fx:id="putAside" styleClass="primary" text="Put aside" defaultButton="true" onAction="#putAside" />
+            <HBox spacing="12">
+                <Button styleClass="secondary" text="Take back" onAction="#takeBack" HBox.hgrow="ALWAYS" />
+                <Button styleClass="secondary" text="Close goal" onAction="#closeGoal" HBox.hgrow="ALWAYS" />
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>

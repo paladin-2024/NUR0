@@ -11,7 +11,7 @@ public class App extends Application {
     public void start(Stage stage) {
         stage.setTitle("NURO Bank");
         stage.getIcons().add(new Image(App.class.getResource("/images/safe.png").toExternalForm()));
-        stage.setMinWidth(1040);
+        stage.setMinWidth(1180);
         stage.setMinHeight(700);
         stage.setScene(ViewFactory.createScene());
         stage.show();

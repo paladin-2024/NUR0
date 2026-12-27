@@ -78,7 +78,7 @@ class ScreensTest {
 
         signIn("@amina");
         waitFor(() -> !list().getItems().isEmpty());
-        assertEquals("$5,116.85", label("#balance"));
+        assertEquals("$4,866.85", label("#balance"));
         picture("overview");
         type("#payee", "@nobody");
         type("#amount", "12.50");
@@ -88,10 +88,10 @@ class ScreensTest {
         type("#payee", "@joel");
         press("#send");
         waitForNotice("Sent $12.50 to @joel");
-        waitFor(() -> label("#balance").equals("$5,104.35"));
+        waitFor(() -> label("#balance").equals("$4,854.35"));
 
         open("Transactions");
-        waitFor(() -> list().getItems().size() == 11);
+        waitFor(() -> list().getItems().size() == 12);
         picture("transactions");
         type("#search", "coffee");
         waitFor(() -> list().getItems().size() == 3);
@@ -105,6 +105,13 @@ class ScreensTest {
         press("#move");
         waitForNotice("Moved $20.00 to Business");
         picture("accounts");
+
+        open("Goals");
+        waitFor(() -> find("#list") != null && ((ListView<?>) find("#list")).getItems().size() == 2);
+        type("#amount", "35");
+        press("#putAside");
+        waitForNotice("Put $35.00 aside for New laptop");
+        picture("goals");
 
         open("Profile");
         type("#current", FirstRun.DEMO_PASSWORD);

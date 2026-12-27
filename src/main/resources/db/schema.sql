@@ -64,3 +64,19 @@ CREATE TABLE IF NOT EXISTS money_requests (
 );
 CREATE INDEX IF NOT EXISTS money_requests_requester ON money_requests (requester_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS money_requests_payer ON money_requests (payer_id, created_at DESC);
+
+-- next_on is always first_on plus a whole number of weeks or months, so the 31st comes back after February.
+CREATE TABLE IF NOT EXISTS standing_orders (
+    id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    from_account bigint         NOT NULL REFERENCES accounts,
+    payee_id     bigint         NOT NULL REFERENCES users,
+    amount       numeric(14, 2) NOT NULL CHECK (amount > 0),
+    note         text           NOT NULL DEFAULT '',
+    every        text           NOT NULL CHECK (every IN ('WEEK', 'MONTH')),
+    first_on     date           NOT NULL,
+    next_on      date           NOT NULL,
+    runs         int            NOT NULL DEFAULT 0,
+    last_problem text,
+    cancelled    boolean        NOT NULL DEFAULT false
+);
+CREATE INDEX IF NOT EXISTS standing_orders_due ON standing_orders (next_on) WHERE NOT cancelled;

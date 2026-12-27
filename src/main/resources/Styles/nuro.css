@@ -126,6 +126,20 @@
     -fx-background-radius: 8, 6;
 }
 
+.date-picker { -fx-pref-height: 40; -fx-max-width: infinity; -fx-background-color: transparent; -fx-padding: 0; }
+.date-picker > .text-field { -fx-background-radius: 8 0 0 8, 7 0 0 7; -fx-background-insets: 0, 1 0 1 1; }
+.date-picker > .arrow-button { -fx-background-color: -control-line, -paper; -fx-background-insets: 0, 1 1 1 0; -fx-background-radius: 0 8 8 0, 0 7 7 0; -fx-padding: 0 12 0 8; }
+.date-picker > .arrow-button > .arrow { -fx-background-color: -forest; }
+.date-picker:focused > .arrow-button { -fx-background-color: -forest, -paper; }
+.date-picker-popup { -fx-background-color: -hairline, -paper; -fx-background-insets: 0, 1; -fx-background-radius: 8, 7; }
+.date-picker-popup .month-year-pane { -fx-background-color: transparent; }
+.date-picker-popup .button { -fx-background-color: transparent; }
+.date-picker-popup .left-arrow, .date-picker-popup .right-arrow { -fx-background-color: -forest; }
+.date-picker-popup .day-name-cell, .date-picker-popup .day-cell { -fx-text-fill: -forest; -fx-background-color: transparent; -fx-border-color: transparent; -fx-background-radius: 6; }
+.date-picker-popup .day-cell:hover { -fx-background-color: -ground; }
+.date-picker-popup .selected { -fx-background-color: -lime; }
+.date-picker-popup .previous-month, .date-picker-popup .next-month { -fx-text-fill: -text-quiet; }
+
 .context-menu, .combo-box-popup > .list-view {
     -fx-background-color: -hairline, -paper;
     -fx-background-insets: 0, 1;
@@ -165,6 +179,7 @@
 .progress-bar > .track { -fx-background-color: rgba(19, 42, 19, 0.14); -fx-background-radius: 4; -fx-background-insets: 0; }
 .progress-bar > .bar { -fx-background-color: -forest; -fx-background-radius: 4; -fx-background-insets: 0; -fx-padding: 4; }
 
+.problem { -icon: -alert; -fx-graphic-text-gap: 6; -fx-padding: 4 0 0 0; }
 .tag { -fx-background-color: -ground; -fx-background-radius: 6; -fx-padding: 2 8 2 8; }
 .list-panel > .notice { -fx-background-insets: 0 24 0 24; -fx-border-insets: 0 24 0 24; -fx-padding: 10 36 10 36; }
 .account-row { -fx-padding: 18 24 18 24; -fx-border-color: -hairline transparent transparent transparent; }

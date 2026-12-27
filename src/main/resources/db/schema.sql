@@ -80,3 +80,5 @@ CREATE TABLE IF NOT EXISTS standing_orders (
     cancelled    boolean        NOT NULL DEFAULT false
 );
 CREATE INDEX IF NOT EXISTS standing_orders_due ON standing_orders (next_on) WHERE NOT cancelled;
+
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT 'OTHER';

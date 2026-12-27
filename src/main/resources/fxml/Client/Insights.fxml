@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Client.InsightsController">
+    <VBox spacing="4">
+        <Label styleClass="title" text="Insights" />
+        <Label styleClass="quiet" text="This month and the five before it" />
+    </VBox>
+    <VBox styleClass="dark, chart-card">
+        <Label styleClass="heading" text="Money in and out, in dollars" />
+        <BarChart fx:id="chart" animated="false" legendSide="TOP" barGap="2" verticalGridLinesVisible="false" alternativeRowFillVisible="false" prefHeight="280" minHeight="240">
+            <xAxis><CategoryAxis tickMarkVisible="false" /></xAxis>
+            <yAxis><NumberAxis minorTickVisible="false" tickMarkVisible="false" /></yAxis>
+        </BarChart>
+    </VBox>
+    <HBox spacing="24" fillHeight="false">
+        <VBox fx:id="spending" styleClass="panel" HBox.hgrow="ALWAYS">
+            <Label styleClass="heading" text="What you spend on" />
+            <Label fx:id="message" styleClass="quiet" wrapText="true" />
+        </VBox>
+        <VBox fx:id="payees" minWidth="340" prefWidth="340" styleClass="panel">
+            <Label styleClass="heading" text="People you pay most" />
+        </VBox>
+    </HBox>
+</VBox>

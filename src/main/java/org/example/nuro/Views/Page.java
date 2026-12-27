@@ -11,6 +11,7 @@ public enum Page {
     GOALS("Goals", "flag", "Client/Goals"),
     REQUESTS("Requests", "hand-raised", "Client/Requests"),
     STANDING_ORDERS("Standing orders", "calendar-days", "Client/StandingOrders"),
+    INSIGHTS("Insights", "chart-bar", "Client/Insights"),
     CLIENTS("Clients", "users", "Admin/Clients"),
     NEW_CLIENT("New client", "user-plus", "Admin/NewClient"),
     CASH_DESK("Cash desk", "banknotes", "Admin/CashDesk"),
@@ -29,6 +30,6 @@ public enum Page {
     public static List<Page> of(Role role) {
         return role == Role.ADMINISTRATOR
                 ? List.of(CLIENTS, NEW_CLIENT, CASH_DESK, PROFILE)
-                : List.of(OVERVIEW, TRANSACTIONS, ACCOUNTS, GOALS, REQUESTS, STANDING_ORDERS, PROFILE);
+                : List.of(OVERVIEW, TRANSACTIONS, ACCOUNTS, GOALS, REQUESTS, STANDING_ORDERS, INSIGHTS, PROFILE);
     }
 }

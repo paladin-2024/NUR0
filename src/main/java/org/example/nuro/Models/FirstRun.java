@@ -1,7 +1,6 @@
 package org.example.nuro.Models;
 
 import java.math.BigDecimal;
-import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -52,19 +51,37 @@ final class FirstRun {
         User coffee = clients.get("@kivucoffee").user();
         Account coffees = clients.get("@kivucoffee").accounts().get(0);
 
+        LocalDate today = LocalDate.now();
         bank.deposit(admin, coffees, new BigDecimal("18400.00"));
+        moveBack(database, today.minusMonths(5).minusDays(26));
         bank.deposit(admin, joels, new BigDecimal("1260.00"));
+        moveBack(database, today.minusMonths(5).minusDays(26));
         bank.deposit(admin, aminas.get(0), new BigDecimal("850.00"));
-        bank.send(coffee, coffees, "@amina", new BigDecimal("2400.00"), "October design work");
-        bank.send(amina, aminas.get(0), "@sarah", new BigDecimal("320.00"), "Rent share");
-        bank.moveBetweenOwn(amina, aminas.get(0), aminas.get(2), new BigDecimal("600.00"));
-        bank.send(joel, joels, "@amina", new BigDecimal("45.50"), "Dinner on Friday");
-        bank.send(coffee, coffees, "@amina", new BigDecimal("2400.00"), "November design work");
-        bank.moveBetweenOwn(amina, aminas.get(0), aminas.get(1), new BigDecimal("1100.00"));
-        bank.send(amina, aminas.get(1), "@kivucoffee", new BigDecimal("186.40"), "Coffee for the office");
-        bank.send(amina, aminas.get(0), "@joel", new BigDecimal("72.25"), "Concert tickets");
-        bank.send(joel, joels, "@sarah", new BigDecimal("110.00"), "Bike repair");
-        bank.moveBetweenOwn(amina, aminas.get(0), aminas.get(2), new BigDecimal("400.00"));
+        moveBack(database, today.minusMonths(5).minusDays(26));
+
+        String[] pay = {"1650.00", "1900.00", "1650.00", "2150.00", "1800.00", "2400.00"};
+        String[] shopping = {"112.40", "64.90", "238.00", "85.15", "149.99", "96.30"};
+        for (int i = 0; i < pay.length; i++) {
+            LocalDate month = today.minusMonths(pay.length - 1 - i);
+            bank.send(coffee, coffees, "@amina", new BigDecimal(pay[i]), "Design work", Category.OTHER);
+            moveBack(database, month.minusDays(24));
+            bank.send(amina, aminas.get(0), "@sarah", new BigDecimal("320.00"), "Rent share", Category.HOME);
+            moveBack(database, month.minusDays(22));
+            bank.moveBetweenOwn(amina, aminas.get(0), aminas.get(1), new BigDecimal("150.00"));
+            moveBack(database, month.minusDays(19));
+            bank.send(amina, aminas.get(1), "@kivucoffee", new BigDecimal("46.60"), "Coffee for the office", Category.FOOD);
+            moveBack(database, month.minusDays(15));
+            bank.send(amina, aminas.get(0), "@joel", new BigDecimal(shopping[i]), "Market run", Category.SHOPPING);
+            moveBack(database, month.minusDays(11));
+            bank.send(amina, aminas.get(0), "@joel", new BigDecimal("38.00"), "Taxi to work", Category.TRANSPORT);
+            moveBack(database, month.minusDays(8));
+            bank.moveBetweenOwn(amina, aminas.get(0), aminas.get(2), new BigDecimal("300.00"));
+            moveBack(database, month.minusDays(5));
+        }
+        bank.send(joel, joels, "@amina", new BigDecimal("45.50"), "Dinner on Friday", Category.FUN);
+        moveBack(database, today.minusDays(3));
+        bank.send(amina, aminas.get(0), "@joel", new BigDecimal("72.25"), "Concert tickets", Category.FUN);
+        moveBack(database, today.minusDays(2));
 
         Goals goals = new Goals(database);
         goals.create(amina, "New laptop", new BigDecimal("1500.00"));
@@ -77,19 +94,16 @@ final class FirstRun {
         requests.ask(amina, "@joel", new BigDecimal("24.75"), "Birthday cake");
 
         StandingOrders standingOrders = new StandingOrders(database);
-        LocalDate today = LocalDate.now();
         standingOrders.create(amina, aminas.get(0), "@sarah", new BigDecimal("320.00"), "Rent share",
                 StandingOrder.Every.MONTH, today.plusDays(9), today);
         standingOrders.create(amina, aminas.get(1), "@kivucoffee", new BigDecimal("46.60"), "Coffee for the office",
                 StandingOrder.Every.WEEK, today.plusDays(3), today);
+    }
 
-        // Spread the history out, so the statement does not show everything in the same minute.
-        database.transaction(connection -> {
-            try (Statement statement = connection.createStatement()) {
-                return statement.executeUpdate("""
-                        UPDATE transactions
-                        SET created_at = created_at - ((SELECT max(id) FROM transactions) - id) * interval '53 hours'""");
-            }
-        });
+    /** Dates the newest transaction to that day, so the demo has a past to show. */
+    private static void moveBack(Database database, LocalDate day) {
+        database.transaction(connection -> Database.update(connection, """
+                UPDATE transactions SET created_at = ?::date + created_at::time
+                WHERE id = (SELECT max(id) FROM transactions)""", day));
     }
 }

@@ -163,6 +163,25 @@
 .notice.error { -icon: -alert; -fx-border-color: -alert; -fx-background-color: -paper; }
 .notice.success { -fx-background-color: -lime; }
 
+/* Charts sit on the dark card: lime on white would be almost invisible */
+.chart-card { -fx-background-radius: 14; -fx-padding: 24 24 12 24; -fx-spacing: 8; }
+.chart { -fx-padding: 0; }
+.chart-content { -fx-padding: 8 0 0 0; }
+.chart-plot-background, .chart-legend { -fx-background-color: transparent; }
+.chart-legend { -fx-alignment: center-left; }
+.chart-horizontal-grid-lines { -fx-stroke: rgba(255, 255, 255, 0.14); -fx-stroke-dash-array: null; }
+.chart-horizontal-zero-line, .chart-vertical-zero-line { -fx-stroke: transparent; }
+.axis { -fx-tick-label-fill: -text-quiet; -fx-tick-label-font-family: "IBM Plex Sans"; -fx-tick-label-font-size: 13px; -fx-border-color: transparent; }
+.chart-bar { -fx-background-radius: 4 4 0 0; -fx-background-insets: 0; }
+.default-color0.chart-bar, .default-color0.chart-legend-item-symbol, .bar-legend-symbol.default-color0 { -fx-background-color: -lime; }
+.default-color1.chart-bar, .default-color1.chart-legend-item-symbol, .bar-legend-symbol.default-color1 { -fx-background-color: #899589; }
+.chart-legend-item-symbol { -fx-background-radius: 3; -fx-background-insets: 0; -fx-padding: 6; }
+.tooltip { -fx-background-color: -hairline, -paper; -fx-background-insets: 0, 1; -fx-background-radius: 8, 7; -fx-text-fill: -forest; -fx-font-size: 13px; -fx-padding: 8 12 8 12; }
+
+.chip { -fx-background-color: -ground; -fx-background-radius: 6; -fx-text-fill: -forest; -fx-font-size: 13px; -fx-padding: 4 8 4 8; -fx-cursor: hand; }
+.chip:hover { -fx-background-color: -lime; }
+.chip:focus-visible { -fx-background-color: -forest, -ground; -fx-background-insets: 0, 2; }
+
 /* Lists and tables */
 .list-view, .table-view { -fx-background-color: transparent; -fx-padding: 0; -fx-background-insets: 0; }
 .transaction { -fx-padding: 0 24 0 24; -fx-background-color: transparent; -fx-text-fill: -text; }

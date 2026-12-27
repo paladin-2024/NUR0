@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Client.AccountsController">
+    <Label styleClass="title" text="Accounts" />
+    <HBox spacing="24" fillHeight="false">
+        <VBox styleClass="panel, list-panel" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" style="-fx-padding: 0 24 0 24;">
+                <Label styleClass="heading" text="Your accounts" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                <ImageView fitHeight="112" preserveRatio="true" smooth="true"><Image url="@../../images/card.png" /></ImageView>
+            </HBox>
+            <VBox fx:id="rows" />
+        </VBox>
+        <VBox minWidth="340" prefWidth="340" styleClass="panel">
+            <Label styleClass="heading" text="Move money" />
+            <VBox styleClass="form-field">
+                <Label text="From" labelFor="${from}" />
+                <ChoiceBox fx:id="from" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="To" labelFor="${to}" />
+                <ChoiceBox fx:id="to" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Amount in dollars" labelFor="${amount}" />
+                <TextField fx:id="amount" promptText="0.00" />
+            </VBox>
+            <Notice fx:id="notice" />
+            <Button fx:id="move" styleClass="primary" text="Move money" disable="true" defaultButton="true" onAction="#moveMoney" />
+        </VBox>
+    </HBox>
+</VBox>

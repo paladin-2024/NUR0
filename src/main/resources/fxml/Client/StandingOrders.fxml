@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Client.StandingOrdersController">
+    <Label styleClass="title" text="Standing orders" />
+    <HBox spacing="24" fillHeight="false">
+        <VBox styleClass="panel, list-panel" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" style="-fx-padding: 0 24 0 24;">
+                <Label styleClass="heading" text="Repeating payments" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                <ImageView fitHeight="104" preserveRatio="true" smooth="true"><Image url="@../../images/calendar.png" /></ImageView>
+            </HBox>
+            <Label fx:id="empty" styleClass="quiet, account-row" text="Set up rent, school fees or an allowance once, and it repeats by itself" wrapText="true" maxWidth="Infinity" visible="false" managed="false" />
+            <VBox fx:id="rows" />
+        </VBox>
+        <VBox minWidth="340" prefWidth="340" styleClass="panel">
+            <Label styleClass="heading" text="New standing order" />
+            <VBox styleClass="form-field">
+                <Label text="From" labelFor="${from}" />
+                <ChoiceBox fx:id="from" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Payee address" labelFor="${payee}" />
+                <TextField fx:id="payee" promptText="\@joel" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Amount in dollars" labelFor="${amount}" />
+                <TextField fx:id="amount" promptText="0.00" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Note, optional" labelFor="${note}" />
+                <TextField fx:id="note" />
+            </VBox>
+            <HBox spacing="12">
+                <VBox styleClass="form-field" HBox.hgrow="ALWAYS">
+                    <Label text="How often" labelFor="${every}" />
+                    <ChoiceBox fx:id="every" minWidth="140" />
+                </VBox>
+                <VBox styleClass="form-field" HBox.hgrow="ALWAYS">
+                    <Label text="First payment" labelFor="${first}" />
+                    <DatePicker fx:id="first" prefWidth="140" />
+                </VBox>
+            </HBox>
+            <Notice fx:id="notice" />
+            <Button fx:id="create" styleClass="primary" text="Set up" defaultButton="true" onAction="#create" />
+        </VBox>
+    </HBox>
+</VBox>

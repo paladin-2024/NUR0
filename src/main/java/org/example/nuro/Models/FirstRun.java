@@ -2,6 +2,7 @@ package org.example.nuro.Models;
 
 import java.math.BigDecimal;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -74,6 +75,13 @@ final class FirstRun {
         requests.ask(joel, "@amina", new BigDecimal("38.00"), "Taxi to the airport");
         requests.ask(clients.get("@sarah").user(), "@amina", new BigDecimal("320.00"), "Rent share");
         requests.ask(amina, "@joel", new BigDecimal("24.75"), "Birthday cake");
+
+        StandingOrders standingOrders = new StandingOrders(database);
+        LocalDate today = LocalDate.now();
+        standingOrders.create(amina, aminas.get(0), "@sarah", new BigDecimal("320.00"), "Rent share",
+                StandingOrder.Every.MONTH, today.plusDays(9), today);
+        standingOrders.create(amina, aminas.get(1), "@kivucoffee", new BigDecimal("46.60"), "Coffee for the office",
+                StandingOrder.Every.WEEK, today.plusDays(3), today);
 
         // Spread the history out, so the statement does not show everything in the same minute.
         database.transaction(connection -> {

@@ -17,6 +17,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
@@ -125,6 +126,17 @@ class ScreensTest {
         waitFor(() -> buttonWith("Pay") != null && all(Label.class).anyMatch(label -> label.getText().equals("Paid")));
         waitFor(() -> all(ToggleButton.class).anyMatch(item -> item.getText().equals("Requests (1)")));
         picture("requests");
+
+        open("Standing orders");
+        waitFor(() -> find("#rows") != null && ((VBox) find("#rows")).getChildren().size() == 2);
+        type("#payee", "@joel");
+        type("#amount", "30");
+        press("#create");
+        waitForNotice("Set up. The first payment is on");
+        waitFor(() -> ((VBox) find("#rows")).getChildren().size() == 3);
+        pressText("Cancel");
+        waitForNotice("Cancelled the payments to");
+        picture("standing-orders");
 
         open("Profile");
         type("#current", FirstRun.DEMO_PASSWORD);
@@ -273,7 +285,8 @@ class ScreensTest {
     private static String fieldsWithoutLabel() {
         Set<Node> labelled = all(Label.class).map(Label::getLabelFor).filter(Objects::nonNull).collect(Collectors.toSet());
         return all(Control.class)
-                .filter(node -> node instanceof TextField || node instanceof ChoiceBox || node instanceof ComboBox)
+                .filter(node -> node instanceof TextField || node instanceof ChoiceBox || node instanceof ComboBoxBase)
+                .filter(node -> !(node.getParent() instanceof ComboBoxBase)) // A date picker's own text box.
                 .filter(node -> !labelled.contains(node) && node.getAccessibleText() == null)
                 .map(Node::getId).collect(Collectors.joining(", "));
     }

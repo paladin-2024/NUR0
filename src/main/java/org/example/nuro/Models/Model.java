@@ -1,5 +1,6 @@
 package org.example.nuro.Models;
 
+import java.time.LocalDate;
 import javafx.beans.property.LongProperty;
 import javafx.beans.property.SimpleLongProperty;
 
@@ -12,6 +13,7 @@ public final class Model {
     private Bank bank;
     private Goals goals;
     private MoneyRequests requests;
+    private StandingOrders standingOrders;
     private final LongProperty requestsWaiting = new SimpleLongProperty();
     private User user;
 
@@ -24,6 +26,7 @@ public final class Model {
         bank = new Bank(database);
         goals = new Goals(database);
         requests = new MoneyRequests(database);
+        standingOrders = new StandingOrders(database);
     }
 
     public static Model get() {
@@ -47,9 +50,14 @@ public final class Model {
         return requestsWaiting;
     }
 
-    /** Creates the tables and first users when they are missing. Blocks like every bank call. */
+    public StandingOrders standingOrders() {
+        return standingOrders;
+    }
+
+    /** Creates what is missing and pays the standing orders that are due. Blocks like every bank call. */
     public void prepare() {
         FirstRun.prepare(database, bank);
+        standingOrders.runDue(LocalDate.now());
     }
 
     public User user() {

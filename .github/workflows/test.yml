@@ -1,0 +1,42 @@
+name: Test
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: nuro
+          POSTGRES_USER: nuro
+          POSTGRES_PASSWORD: nuro
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U nuro"
+          --health-interval 2s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Run the tests on a virtual display
+        run: xvfb-run --auto-servernum ./mvnw -B -ntp test
+      - name: Keep pictures of the screens
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: target/screens

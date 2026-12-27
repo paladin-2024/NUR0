@@ -19,5 +19,5 @@
             <graphic><Icon name="arrow-right-start-on-rectangle" /></graphic>
         </Button>
     </VBox>
-    <StackPane fx:id="content" HBox.hgrow="ALWAYS" />
+    <ScrollPane fx:id="content" fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" HBox.hgrow="ALWAYS" />
 </HBox>

@@ -2,9 +2,9 @@ package org.example.nuro.Controllers;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.example.nuro.Models.Model;
 import org.example.nuro.Models.User;
@@ -18,10 +18,11 @@ public class ShellController {
     @FXML private VBox nav;
     @FXML private Label name;
     @FXML private Label address;
-    @FXML private StackPane content;
+    @FXML private ScrollPane content;
 
     @FXML
     private void initialize() {
+        ViewFactory.setContent(content);
         User user = Model.get().user();
         name.setText(user.fullName());
         address.setText(user.payeeAddress());
@@ -39,7 +40,7 @@ public class ShellController {
 
     private void open(ToggleButton item, Page page) {
         item.setSelected(true); // A second click on a toggle would clear it.
-        content.getChildren().setAll(ViewFactory.load(page.fxml));
+        ViewFactory.open(page.fxml);
     }
 
     @FXML

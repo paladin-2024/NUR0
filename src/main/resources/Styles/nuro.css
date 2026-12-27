@@ -88,6 +88,22 @@
 .primary:focus-visible { -fx-background-color: -forest, -paper, -forest; -fx-background-insets: -4, -2, 0; -fx-background-radius: 12, 10, 8; }
 .primary:disabled { -fx-opacity: 0.55; }
 
+.secondary, .small {
+    -fx-background-color: -control-line, -paper;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-text-fill: -forest;
+    -fx-font-family: "IBM Plex Sans Medium";
+    -fx-graphic-text-gap: 8;
+    -fx-cursor: hand;
+}
+.secondary { -fx-pref-height: 44; -fx-max-width: infinity; }
+.small { -fx-pref-height: 34; -fx-padding: 0 12 0 10; }
+.secondary:hover, .small:hover { -fx-background-color: -forest, -ground; }
+.secondary:pressed, .small:pressed { -fx-background-color: -forest, -lime; }
+.secondary:focus-visible, .small:focus-visible { -fx-background-color: -forest, -paper; -fx-background-insets: 0, 2; -fx-background-radius: 8, 6; }
+.secondary:disabled, .small:disabled { -fx-opacity: 0.55; }
+
 /* Fields */
 .text-field, .choice-box, .combo-box {
     -fx-background-color: -control-line, -paper;
@@ -142,6 +158,7 @@
 .transaction .amount { -fx-font-family: "IBM Plex Sans Medium"; -fx-font-size: 15px; }
 .list-view:focus-visible, .table-view:focus-visible { -fx-border-color: -forest; -fx-border-width: 2; -fx-border-radius: 8; }
 
+.tag { -fx-background-color: -ground; -fx-background-radius: 6; -fx-padding: 2 8 2 8; }
 .account-row { -fx-padding: 18 24 18 24; -fx-border-color: -hairline transparent transparent transparent; }
 
 .table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: transparent; -fx-size: 40; }

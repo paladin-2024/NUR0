@@ -10,7 +10,7 @@ public enum Page {
     ACCOUNTS("Accounts", "credit-card", "Client/Accounts"),
     CLIENTS("Clients", "users", "Admin/Clients"),
     NEW_CLIENT("New client", "user-plus", "Admin/NewClient"),
-    DEPOSIT("Deposit", "banknotes", "Admin/Deposit"),
+    CASH_DESK("Cash desk", "banknotes", "Admin/CashDesk"),
     PROFILE("Profile", "user-circle", "Profile");
 
     public final String title;
@@ -25,7 +25,7 @@ public enum Page {
 
     public static List<Page> of(Role role) {
         return role == Role.ADMINISTRATOR
-                ? List.of(CLIENTS, NEW_CLIENT, DEPOSIT, PROFILE)
+                ? List.of(CLIENTS, NEW_CLIENT, CASH_DESK, PROFILE)
                 : List.of(OVERVIEW, TRANSACTIONS, ACCOUNTS, PROFILE);
     }
 }

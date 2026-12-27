@@ -2,7 +2,7 @@ package org.example.nuro.Models;
 
 import java.math.BigDecimal;
 
-public record Account(long id, Type type, BigDecimal balance) {
+public record Account(long id, Type type, BigDecimal balance, boolean frozen) {
 
     public enum Type {
         PERSONAL("Personal"),

@@ -14,10 +14,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+import static org.example.nuro.Models.Database.prepare;
+import static org.example.nuro.Models.Database.update;
+
 /** Everything NURO can do with customers and their money. Calls block, so keep them off the UI thread. */
 public final class Bank {
 
     public static final int MIN_PASSWORD_LENGTH = 8;
+    static final int ALLOWED_FAILURES = 5;
     private static final String UNIQUE_VIOLATION = "23505";
 
     public record MonthTotals(BigDecimal in, BigDecimal out) {
@@ -29,13 +33,30 @@ public final class Bank {
         this.database = database;
     }
 
+    /** Five wrong passwords in a row lock the user out for 15 minutes. */
     public Optional<User> signIn(String payeeAddress, String password, Role role) {
         return database.transaction(connection -> {
-            try (PreparedStatement query = prepare(connection,
-                    "SELECT * FROM users WHERE payee_address = ? AND role = ?", normalise(payeeAddress), role.name());
+            try (PreparedStatement query = prepare(connection, """
+                    SELECT *, coalesce(locked_until > now(), false) AS locked
+                    FROM users WHERE payee_address = ? AND role = ? FOR UPDATE""",
+                    normalise(payeeAddress), role.name());
                  ResultSet row = query.executeQuery()) {
-                return row.next() && Passwords.matches(password, row.getString("password_hash"))
-                        ? Optional.of(user(row)) : Optional.empty();
+                if (!row.next()) {
+                    return Optional.empty();
+                }
+                if (row.getBoolean("locked")) {
+                    throw new BankException("Too many wrong passwords. Wait 15 minutes, or ask the bank to reset yours");
+                }
+                User user = user(row);
+                if (Passwords.matches(password, row.getString("password_hash"))) {
+                    update(connection, "UPDATE users SET failed_sign_ins = 0 WHERE id = ?", user.id());
+                    return Optional.of(user);
+                }
+                boolean lock = row.getInt("failed_sign_ins") + 1 >= ALLOWED_FAILURES;
+                update(connection, lock
+                        ? "UPDATE users SET failed_sign_ins = 0, locked_until = now() + interval '15 minutes' WHERE id = ?"
+                        : "UPDATE users SET failed_sign_ins = failed_sign_ins + 1 WHERE id = ?", user.id());
+                return Optional.empty();
             }
         });
     }
@@ -59,11 +80,11 @@ public final class Bank {
         return database.transaction(connection -> {
             List<Account> accounts = new ArrayList<>();
             try (PreparedStatement query = prepare(connection,
-                    "SELECT id, type, balance FROM accounts WHERE owner_id = ? ORDER BY id", owner.id());
+                    "SELECT id, type, balance, frozen FROM accounts WHERE owner_id = ? ORDER BY id", owner.id());
                  ResultSet row = query.executeQuery()) {
                 while (row.next()) {
                     accounts.add(new Account(row.getLong("id"), Account.Type.valueOf(row.getString("type")),
-                            row.getBigDecimal("balance")));
+                            row.getBigDecimal("balance"), row.getBoolean("frozen")));
                 }
             }
             return accounts;
@@ -79,8 +100,8 @@ public final class Bank {
                            f.type AS from_type, f.owner_id AS from_owner, fu.first_name || ' ' || fu.last_name AS from_name,
                            d.type AS to_type, d.owner_id AS to_owner, du.first_name || ' ' || du.last_name AS to_name
                     FROM transactions t
-                    JOIN accounts d ON d.id = t.to_account
-                    JOIN users du ON du.id = d.owner_id
+                    LEFT JOIN accounts d ON d.id = t.to_account
+                    LEFT JOIN users du ON du.id = d.owner_id
                     LEFT JOIN accounts f ON f.id = t.from_account
                     LEFT JOIN users fu ON fu.id = f.owner_id
                     WHERE ? IN (f.owner_id, d.owner_id)
@@ -106,7 +127,7 @@ public final class Bank {
                     + Account.Type.valueOf(row.getString("to_type"));
         } else if (sent) {
             direction = Transaction.Direction.OUT;
-            party = row.getString("to_name");
+            party = row.getString("to_name") == null ? "Cash paid out" : row.getString("to_name");
         } else {
             direction = Transaction.Direction.IN;
             party = row.getString("from_name") == null ? "Cash deposit" : row.getString("from_name");
@@ -122,7 +143,7 @@ public final class Bank {
                     SELECT coalesce(sum(t.amount) FILTER (WHERE d.owner_id = ?), 0),
                            coalesce(sum(t.amount) FILTER (WHERE f.owner_id = ?), 0)
                     FROM transactions t
-                    JOIN accounts d ON d.id = t.to_account
+                    LEFT JOIN accounts d ON d.id = t.to_account
                     LEFT JOIN accounts f ON f.id = t.from_account
                     WHERE t.created_at >= date_trunc('month', now())
                       AND ? IN (f.owner_id, d.owner_id)
@@ -158,40 +179,49 @@ public final class Bank {
             throw new BankException("Choose two different accounts");
         }
         database.transaction(connection -> {
-            try (PreparedStatement query = prepare(connection,
-                    "SELECT 1 FROM accounts WHERE id = ? AND owner_id = ?", to.id(), owner.id());
-                 ResultSet row = query.executeQuery()) {
-                if (!row.next()) {
-                    throw new BankException("That account is not yours");
-                }
-            }
+            requireOwner(connection, owner, to.id());
             return move(connection, owner, from.id(), to.id(), amount, "");
         });
     }
 
     private static int move(Connection connection, User owner, long from, long to, BigDecimal amount, String note)
             throws SQLException {
-        BigDecimal available = null;
         // Locking both rows in id order stops double spending, and two opposite payments from deadlocking.
-        try (PreparedStatement query = prepare(connection,
-                "SELECT id, owner_id, balance FROM accounts WHERE id IN (?, ?) ORDER BY id FOR UPDATE", from, to);
-             ResultSet row = query.executeQuery()) {
-            while (row.next()) {
-                if (row.getLong("id") == from && row.getLong("owner_id") == owner.id()) {
-                    available = row.getBigDecimal("balance");
-                }
-            }
+        try (PreparedStatement lock = prepare(connection,
+                "SELECT 1 FROM accounts WHERE id IN (?, ?) ORDER BY id FOR UPDATE", from, to)) {
+            lock.execute();
         }
-        if (available == null) {
-            throw new BankException("That account is not yours");
-        }
-        if (available.compareTo(amount) < 0) {
-            throw new BankException("Not enough money: this account holds " + Money.format(available));
-        }
-        update(connection, "UPDATE accounts SET balance = balance - ? WHERE id = ?", amount, from);
+        requireOwner(connection, owner, from);
+        take(connection, from, amount);
         update(connection, "UPDATE accounts SET balance = balance + ? WHERE id = ?", amount, to);
         return update(connection, "INSERT INTO transactions (from_account, to_account, amount, note) VALUES (?, ?, ?, ?)",
                 from, to, amount, note.strip());
+    }
+
+    private static void requireOwner(Connection connection, User owner, long account) throws SQLException {
+        try (PreparedStatement query = prepare(connection,
+                "SELECT 1 FROM accounts WHERE id = ? AND owner_id = ?", account, owner.id());
+             ResultSet row = query.executeQuery()) {
+            if (!row.next()) {
+                throw new BankException("That account is not yours");
+            }
+        }
+    }
+
+    /** The one place money leaves an account, so the frozen and balance checks cannot be skipped. */
+    private static void take(Connection connection, long account, BigDecimal amount) throws SQLException {
+        try (PreparedStatement query = prepare(connection,
+                "SELECT balance, frozen FROM accounts WHERE id = ? FOR UPDATE", account);
+             ResultSet row = query.executeQuery()) {
+            row.next();
+            if (row.getBoolean("frozen")) {
+                throw new BankException("This account is frozen, so no money can leave it");
+            }
+            if (row.getBigDecimal("balance").compareTo(amount) < 0) {
+                throw new BankException("Not enough money: this account holds " + Money.format(row.getBigDecimal("balance")));
+            }
+        }
+        update(connection, "UPDATE accounts SET balance = balance - ? WHERE id = ?", amount, account);
     }
 
     public void deposit(User administrator, Account to, BigDecimal amount) {
@@ -202,12 +232,41 @@ public final class Bank {
         });
     }
 
+    public void payOut(User administrator, Account from, BigDecimal amount) {
+        requireAdministrator(administrator);
+        database.transaction(connection -> {
+            take(connection, from.id(), amount);
+            return update(connection, "INSERT INTO transactions (from_account, amount) VALUES (?, ?)", from.id(), amount);
+        });
+    }
+
+    /** A frozen account still receives money, but none can leave it. */
+    public void setFrozen(User administrator, Account account, boolean frozen) {
+        requireAdministrator(administrator);
+        database.transaction(connection ->
+                update(connection, "UPDATE accounts SET frozen = ? WHERE id = ?", frozen, account.id()));
+    }
+
+    public void openAccount(User administrator, User customer, Account.Type type) {
+        requireAdministrator(administrator);
+        database.transaction(connection -> update(connection,
+                "INSERT INTO accounts (owner_id, type) VALUES (?, ?) ON CONFLICT DO NOTHING", customer.id(), type.name()));
+    }
+
+    public void resetPassword(User administrator, User customer, String password) {
+        requireAdministrator(administrator);
+        requireStrong(password);
+        database.transaction(connection -> update(connection, """
+                UPDATE users SET password_hash = ?, failed_sign_ins = 0, locked_until = NULL
+                WHERE id = ? AND role = 'CUSTOMER'""", Passwords.hash(password), customer.id()));
+    }
+
     public List<Client> clients(User administrator) {
         requireAdministrator(administrator);
         return database.transaction(connection -> {
             Map<User, List<Account>> clients = new LinkedHashMap<>();
             try (PreparedStatement query = prepare(connection, """
-                    SELECT u.*, a.id AS account_id, a.type, a.balance
+                    SELECT u.*, a.id AS account_id, a.type, a.balance, a.frozen
                     FROM users u JOIN accounts a ON a.owner_id = u.id
                     WHERE u.role = 'CUSTOMER'
                     ORDER BY u.last_name, u.first_name, u.id, a.id""");
@@ -215,7 +274,7 @@ public final class Bank {
                 while (row.next()) {
                     clients.computeIfAbsent(user(row), user -> new ArrayList<>()).add(new Account(
                             row.getLong("account_id"), Account.Type.valueOf(row.getString("type")),
-                            row.getBigDecimal("balance")));
+                            row.getBigDecimal("balance"), row.getBoolean("frozen")));
                 }
             }
             return clients.entrySet().stream().map(entry -> new Client(entry.getKey(), entry.getValue())).toList();
@@ -291,19 +350,5 @@ public final class Bank {
     private static User user(ResultSet row) throws SQLException {
         return new User(row.getLong("id"), row.getString("payee_address"), row.getString("first_name"),
                 row.getString("last_name"), Role.valueOf(row.getString("role")));
-    }
-
-    private static int update(Connection connection, String sql, Object... values) throws SQLException {
-        try (PreparedStatement statement = prepare(connection, sql, values)) {
-            return statement.executeUpdate();
-        }
-    }
-
-    private static PreparedStatement prepare(Connection connection, String sql, Object... values) throws SQLException {
-        PreparedStatement statement = connection.prepareStatement(sql);
-        for (int i = 0; i < values.length; i++) {
-            statement.setObject(i + 1, values[i]);
-        }
-        return statement;
     }
 }

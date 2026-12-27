@@ -60,11 +60,18 @@ public class AccountsController {
     private static HBox row(Account account) {
         Label type = new Label(account.type().toString());
         type.getStyleClass().add("strong");
+        HBox heading = new HBox(8, type);
+        heading.setAlignment(Pos.CENTER_LEFT);
+        if (account.frozen()) {
+            Label frozen = new Label("Frozen by the bank");
+            frozen.getStyleClass().add("tag");
+            heading.getChildren().add(frozen);
+        }
         Label number = new Label(account.number());
         number.getStyleClass().add("quiet");
         Label balance = new Label(Money.format(account.balance()));
         balance.getStyleClass().add("figure");
-        VBox text = new VBox(2, type, number);
+        VBox text = new VBox(2, heading, number);
         HBox.setHgrow(text, Priority.ALWAYS);
         HBox row = new HBox(text, balance);
         row.setAlignment(Pos.CENTER_LEFT);

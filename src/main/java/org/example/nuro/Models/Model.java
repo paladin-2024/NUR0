@@ -8,6 +8,7 @@ public final class Model {
     private Database database;
     private Bank bank;
     private Goals goals;
+    private MoneyRequests requests;
     private User user;
 
     private Model() {
@@ -18,6 +19,7 @@ public final class Model {
         this.database = database;
         bank = new Bank(database);
         goals = new Goals(database);
+        requests = new MoneyRequests(database);
     }
 
     public static Model get() {
@@ -30,6 +32,10 @@ public final class Model {
 
     public Goals goals() {
         return goals;
+    }
+
+    public MoneyRequests requests() {
+        return requests;
     }
 
     /** Creates the tables and first users when they are missing. Blocks like every bank call. */

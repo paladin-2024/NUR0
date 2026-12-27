@@ -166,6 +166,7 @@
 .progress-bar > .bar { -fx-background-color: -forest; -fx-background-radius: 4; -fx-background-insets: 0; -fx-padding: 4; }
 
 .tag { -fx-background-color: -ground; -fx-background-radius: 6; -fx-padding: 2 8 2 8; }
+.list-panel > .notice { -fx-background-insets: 0 24 0 24; -fx-border-insets: 0 24 0 24; -fx-padding: 10 36 10 36; }
 .account-row { -fx-padding: 18 24 18 24; -fx-border-color: -hairline transparent transparent transparent; }
 
 .table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: transparent; -fx-size: 40; }

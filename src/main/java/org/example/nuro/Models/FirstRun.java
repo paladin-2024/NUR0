@@ -70,6 +70,11 @@ final class FirstRun {
         goals.create(amina, "Trip to Kigali", new BigDecimal("400.00"));
         goals.putAside(amina, goals.list(amina).get(0), aminas.get(2), new BigDecimal("250.00"));
 
+        MoneyRequests requests = new MoneyRequests(database);
+        requests.ask(joel, "@amina", new BigDecimal("38.00"), "Taxi to the airport");
+        requests.ask(clients.get("@sarah").user(), "@amina", new BigDecimal("320.00"), "Rent share");
+        requests.ask(amina, "@joel", new BigDecimal("24.75"), "Birthday cake");
+
         // Spread the history out, so the statement does not show everything in the same minute.
         database.transaction(connection -> {
             try (Statement statement = connection.createStatement()) {

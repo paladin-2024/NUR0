@@ -1,0 +1,163 @@
+@font-face { src: url("../fonts/IBMPlexSans-Regular.ttf"); }
+@font-face { src: url("../fonts/IBMPlexSans-Medium.ttf"); }
+@font-face { src: url("../fonts/IBMPlexSans-SemiBold.ttf"); }
+
+.root {
+    -forest: #132A13;
+    -lime: #ECF39E;
+    -ground: #EEEEEE;
+    -paper: #FFFFFF;
+    -alert: #FF0000;
+
+    -text: -forest;
+    -text-quiet: rgba(19, 42, 19, 0.86);
+    -hairline: rgba(19, 42, 19, 0.12);
+    -control-line: rgba(19, 42, 19, 0.5);
+    -hover: rgba(19, 42, 19, 0.06);
+    -icon: -forest;
+
+    -fx-font-family: "IBM Plex Sans";
+    -fx-font-size: 14px;
+    -fx-background-color: -ground;
+    -fx-accent: -forest;
+    -fx-focus-color: -forest;
+    -fx-faint-focus-color: transparent;
+}
+
+.label { -fx-text-fill: -text; }
+.icon-line { -fx-fill: transparent; -fx-stroke: -icon; -fx-stroke-width: 1.5; }
+
+/* Text roles */
+.title { -fx-font-family: "IBM Plex Sans Medium"; -fx-font-size: 28px; }
+.heading { -fx-font-family: "IBM Plex Sans Medium"; -fx-font-size: 18px; }
+.strong { -fx-font-family: "IBM Plex Sans Medium"; }
+.quiet { -fx-text-fill: -text-quiet; }
+.figure { -fx-font-family: "IBM Plex Sans Medium"; -fx-font-size: 20px; }
+
+/* Surfaces */
+.page { -fx-padding: 32; -fx-spacing: 24; }
+.panel { -fx-background-color: -paper; -fx-background-radius: 14; -fx-padding: 24; -fx-spacing: 16; }
+.list-panel { -fx-padding: 24 0 8 0; }
+.list-panel > .heading { -fx-padding: 0 24 0 24; }
+.form { -fx-spacing: 16; }
+.form-field { -fx-spacing: 6; }
+
+/* Dark surfaces: the sign-in side, the sidebar and the balance card */
+.dark { -fx-background-color: -forest; -text: -paper; -text-quiet: rgba(255, 255, 255, 0.86); -icon: -lime; }
+.wordmark { -fx-font-family: "IBM Plex Sans SemiBold"; -fx-font-size: 18px; }
+.balance-card { -fx-background-radius: 14; -fx-padding: 28 24 28 28; }
+.balance { -fx-font-family: "IBM Plex Sans Medium"; -fx-font-size: 40px; -fx-text-fill: -lime; }
+
+.sign-in-side { -fx-padding: 40; -fx-spacing: 32; }
+.sign-in-side .title { -fx-line-spacing: 2; }
+.sign-in-form { -fx-padding: 40; -fx-alignment: center; }
+
+/* Sidebar */
+.sidebar { -fx-padding: 24 12 16 12; -fx-spacing: 4; }
+.sidebar .brand { -fx-padding: 0 12 28 12; -fx-spacing: 10; -fx-alignment: center-left; }
+.sidebar .person { -fx-padding: 12; -fx-spacing: 2; }
+.nav-item {
+    -icon: rgba(255, 255, 255, 0.78);
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: rgba(255, 255, 255, 0.86);
+    -fx-font-family: "IBM Plex Sans Medium";
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 10;
+    -fx-padding: 0 12 0 12;
+    -fx-pref-height: 40;
+    -fx-max-width: infinity;
+    -fx-cursor: hand;
+}
+.nav-item:hover { -fx-background-color: rgba(255, 255, 255, 0.08); }
+.nav-item:selected { -icon: -forest; -fx-background-color: -lime; -fx-text-fill: -forest; }
+.nav-item:focus-visible { -fx-border-color: -paper; -fx-border-width: 2; -fx-border-radius: 8; -fx-padding: 0 10 0 10; }
+
+/* Buttons */
+.primary {
+    -fx-background-color: -forest;
+    -fx-background-radius: 8;
+    -fx-text-fill: -paper;
+    -fx-font-family: "IBM Plex Sans Medium";
+    -fx-pref-height: 44;
+    -fx-max-width: infinity;
+    -fx-cursor: hand;
+}
+.primary:hover { -fx-background-color: #213D21; }
+.primary:pressed { -fx-background-color: -forest; -fx-text-fill: -lime; }
+.primary:focus-visible { -fx-background-color: -forest, -paper, -forest; -fx-background-insets: -4, -2, 0; -fx-background-radius: 12, 10, 8; }
+.primary:disabled { -fx-opacity: 0.55; }
+
+/* Fields */
+.text-field, .choice-box, .combo-box {
+    -fx-background-color: -control-line, -paper;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-text-fill: -forest;
+    -fx-prompt-text-fill: -text-quiet;
+    -fx-highlight-fill: -lime;
+    -fx-highlight-text-fill: -forest;
+    -fx-pref-height: 40;
+    -fx-max-width: infinity;
+}
+.text-field { -fx-padding: 0 12 0 12; }
+.choice-box > .label, .combo-box > .list-cell { -fx-padding: 0 12 0 12; -fx-text-fill: -forest; -fx-background-color: transparent; }
+.combo-box > .arrow-button { -fx-background-color: transparent; }
+.choice-box > .open-button > .arrow, .combo-box > .arrow-button > .arrow { -fx-background-color: -forest; }
+.text-field:focused, .choice-box:focused, .combo-box:focused, .combo-box:showing {
+    -fx-background-color: -forest, -paper;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 8, 6;
+}
+
+.context-menu, .combo-box-popup > .list-view {
+    -fx-background-color: -hairline, -paper;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(19, 42, 19, 0.16), 20, 0, 0, 6);
+}
+.menu-item, .combo-box-popup .list-cell { -fx-padding: 8 12 8 12; -fx-background-radius: 5; -fx-background-color: transparent; }
+.menu-item > .label, .combo-box-popup .list-cell { -fx-text-fill: -forest; }
+.menu-item:focused, .combo-box-popup .list-cell:filled:hover, .combo-box-popup .list-cell:filled:selected { -fx-background-color: -lime; }
+
+.check-box { -fx-text-fill: -forest; -fx-label-padding: 0 0 0 8; }
+.check-box > .box { -fx-background-color: -control-line, -paper; -fx-background-insets: 0, 1; -fx-background-radius: 5, 4; -fx-padding: 5; }
+.check-box:selected > .box { -fx-background-color: -forest; -fx-background-insets: 0; }
+.check-box:selected > .box > .mark { -fx-background-color: -lime; }
+.check-box:focused > .box { -fx-background-color: -forest, -paper; -fx-background-insets: -2, 0; }
+.check-box:focused:selected > .box { -fx-background-color: -forest, -paper, -forest; -fx-background-insets: -4, -2, 0; -fx-background-radius: 8, 6, 5; }
+
+/* Messages: the colour sits in the icon and line, so the words keep their contrast */
+.notice { -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 10 12 10 12; -fx-spacing: 10; }
+.notice.error { -icon: -alert; -fx-border-color: -alert; -fx-background-color: -paper; }
+.notice.success { -fx-background-color: -lime; }
+
+/* Lists and tables */
+.list-view, .table-view { -fx-background-color: transparent; -fx-padding: 0; -fx-background-insets: 0; }
+.transaction { -fx-padding: 0 24 0 24; -fx-background-color: transparent; -fx-text-fill: -text; }
+.transaction:filled { -fx-border-color: -hairline transparent transparent transparent; }
+.transaction .badge { -fx-background-color: -ground; -fx-background-radius: 10; }
+.transaction .badge.in { -fx-background-color: -lime; }
+.transaction .amount { -fx-font-family: "IBM Plex Sans Medium"; -fx-font-size: 15px; }
+.list-view:focus-visible, .table-view:focus-visible { -fx-border-color: -forest; -fx-border-width: 2; -fx-border-radius: 8; }
+
+.account-row { -fx-padding: 18 24 18 24; -fx-border-color: -hairline transparent transparent transparent; }
+
+.table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: transparent; -fx-size: 40; }
+.table-view .column-header { -fx-border-color: transparent transparent -hairline transparent; }
+.table-view .column-header > .label { -fx-text-fill: -text-quiet; -fx-font-family: "IBM Plex Sans"; -fx-font-weight: normal; -fx-padding: 0 24 0 24; -fx-alignment: center-left; }
+.table-view .column-header.number > .label { -fx-alignment: center-right; }
+.table-row-cell { -fx-background-color: transparent; -fx-border-color: transparent; -fx-cell-size: 52; -fx-padding: 0; }
+.table-row-cell:filled { -fx-border-color: transparent transparent -hairline transparent; }
+.table-row-cell:filled:hover { -fx-background-color: -hover; }
+.table-row-cell:filled:selected { -fx-background-color: -lime; }
+.table-cell { -fx-text-fill: -forest; -fx-border-color: transparent; -fx-padding: 0 24 0 24; -fx-alignment: center-left; }
+.table-cell.number { -fx-alignment: center-right; }
+
+.scroll-bar, .scroll-bar .track, .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-padding: 0 4 0 4; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-padding: 0; }
+.scroll-bar .thumb { -fx-background-color: rgba(19, 42, 19, 0.35); -fx-background-radius: 4; -fx-background-insets: 2; }
+
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; -fx-padding: 0; }

@@ -5,11 +5,17 @@ public final class Model {
 
     private static final Model INSTANCE = new Model();
 
-    private final Database database = Database.fromEnvironment();
-    private final Bank bank = new Bank(database);
+    private Database database;
+    private Bank bank;
     private User user;
 
     private Model() {
+        connect(Database.fromEnvironment());
+    }
+
+    void connect(Database database) {
+        this.database = database;
+        bank = new Bank(database);
     }
 
     public static Model get() {

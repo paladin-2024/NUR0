@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.ProfileController">
+    <Label styleClass="title" text="Profile" />
+    <HBox spacing="24" fillHeight="false">
+        <VBox styleClass="panel" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="24">
+                <VBox spacing="16" HBox.hgrow="ALWAYS">
+                    <VBox spacing="2"><Label styleClass="quiet" text="Name" /><Label fx:id="name" styleClass="figure" /></VBox>
+                    <VBox spacing="2"><Label styleClass="quiet" text="Payee address" /><Label fx:id="address" styleClass="figure" /></VBox>
+                    <VBox spacing="2"><Label styleClass="quiet" text="Account type" /><Label fx:id="role" styleClass="figure" /></VBox>
+                </VBox>
+                <ImageView fitHeight="168" preserveRatio="true" smooth="true"><Image url="@../images/shield.png" /></ImageView>
+            </HBox>
+        </VBox>
+        <VBox minWidth="340" prefWidth="340" styleClass="panel">
+            <Label styleClass="heading" text="Change password" />
+            <VBox styleClass="form-field">
+                <Label text="Current password" labelFor="${current}" />
+                <PasswordField fx:id="current" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="New password, 8 characters or more" labelFor="${next}" />
+                <PasswordField fx:id="next" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="New password again" labelFor="${repeat}" />
+                <PasswordField fx:id="repeat" />
+            </VBox>
+            <Notice fx:id="notice" />
+            <Button fx:id="save" styleClass="primary" text="Change password" defaultButton="true" onAction="#changePassword" />
+        </VBox>
+    </HBox>
+</VBox>

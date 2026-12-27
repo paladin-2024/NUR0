@@ -5,4 +5,5 @@ module org.example.nuro {
 
     opens org.example.nuro.Controllers to javafx.fxml;
     exports org.example.nuro;
+    opens org.example.nuro.Views to javafx.fxml;
 }

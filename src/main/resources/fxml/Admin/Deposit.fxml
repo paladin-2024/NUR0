@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import org.example.nuro.Views.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Admin.DepositController">
+    <Label styleClass="title" text="Deposit" />
+    <HBox spacing="48" alignment="CENTER_LEFT">
+        <VBox minWidth="440" prefWidth="560" styleClass="panel">
+            <VBox styleClass="form-field">
+                <Label text="Client" labelFor="${client}" />
+                <ComboBox fx:id="client" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Account" labelFor="${account}" />
+                <ChoiceBox fx:id="account" />
+            </VBox>
+            <VBox styleClass="form-field">
+                <Label text="Amount in dollars" labelFor="${amount}" />
+                <TextField fx:id="amount" promptText="0.00" />
+            </VBox>
+            <Notice fx:id="notice" />
+            <Button fx:id="deposit" styleClass="primary" text="Deposit cash" disable="true" defaultButton="true" onAction="#makeDeposit" />
+        </VBox>
+        <ImageView fitHeight="220" preserveRatio="true" smooth="true"><Image url="@../../images/money-bag.png" /></ImageView>
+    </HBox>
+</VBox>

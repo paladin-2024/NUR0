@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Admin.ClientsController">
+    <VBox spacing="4">
+        <Label styleClass="title" text="Clients" />
+        <Label fx:id="summary" styleClass="quiet" text=" " />
+    </VBox>
+    <TextField fx:id="search" promptText="Search by name or payee address" accessibleText="Search by name or payee address" />
+    <VBox styleClass="panel" style="-fx-padding: 8 0 8 0;" VBox.vgrow="ALWAYS">
+        <TableView fx:id="clients" VBox.vgrow="ALWAYS">
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY" /></columnResizePolicy>
+            <placeholder><Label fx:id="empty" styleClass="quiet" /></placeholder>
+        </TableView>
+    </VBox>
+</VBox>

@@ -31,3 +31,10 @@ CREATE TABLE IF NOT EXISTS transactions (
 
 CREATE INDEX IF NOT EXISTS transactions_from ON transactions (from_account, created_at DESC);
 CREATE INDEX IF NOT EXISTS transactions_to ON transactions (to_account, created_at DESC);
+
+-- Later additions, written so that an existing database picks them up on the next launch.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_sign_ins int NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until timestamptz;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS frozen boolean NOT NULL DEFAULT false;
+-- to_account is null when cash is paid out.
+ALTER TABLE transactions ALTER COLUMN to_account DROP NOT NULL;

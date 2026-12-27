@@ -126,6 +126,10 @@ class BankTest {
     void onlyAdministratorsManageCustomers() {
         assertThrows(BankException.class, () -> bank.clients(ann));
         assertThrows(BankException.class, () -> bank.deposit(ann, account(ann, 0), BigDecimal.TEN));
+        assertThrows(BankException.class, () -> bank.payOut(ann, account(ann, 0), BigDecimal.TEN));
+        assertThrows(BankException.class, () -> bank.setFrozen(ann, account(ann, 0), false));
+        assertThrows(BankException.class, () -> bank.openAccount(ann, ann, Account.Type.BUSINESS));
+        assertThrows(BankException.class, () -> bank.resetPassword(ann, ben, "new password"));
         assertThrows(BankException.class, () -> bank.createCustomer(ann, "A", "B", "@someone", "password",
                 List.of(Account.Type.PERSONAL)));
         assertTrue(bank.clients(admin).stream().anyMatch(client -> client.user().equals(ann)));
@@ -136,6 +140,41 @@ class BankTest {
         assertTrue(bank.signIn(ann.payeeAddress(), "password", Role.CUSTOMER).isPresent());
         assertFalse(bank.signIn(ann.payeeAddress(), "passwore", Role.CUSTOMER).isPresent());
         assertFalse(bank.signIn(ann.payeeAddress(), "password", Role.ADMINISTRATOR).isPresent());
+    }
+
+    @Test
+    void wrongPasswordsLockSignInUntilTheBankResetsIt() {
+        for (int i = 0; i < Bank.ALLOWED_FAILURES; i++) {
+            assertFalse(bank.signIn(ann.payeeAddress(), "wrong", Role.CUSTOMER).isPresent());
+        }
+        assertThrows(BankException.class, () -> bank.signIn(ann.payeeAddress(), "password", Role.CUSTOMER));
+
+        bank.resetPassword(admin, ann, "new password");
+        assertTrue(bank.signIn(ann.payeeAddress(), "new password", Role.CUSTOMER).isPresent());
+    }
+
+    @Test
+    void moneyCannotLeaveAFrozenAccount() {
+        bank.setFrozen(admin, account(ann, 0), true);
+        BigDecimal ten = new BigDecimal("10.00");
+
+        assertThrows(BankException.class, () -> bank.send(ann, account(ann, 0), ben.payeeAddress(), ten, ""));
+        assertThrows(BankException.class, () -> bank.moveBetweenOwn(ann, account(ann, 0), account(ann, 1), ten));
+        assertThrows(BankException.class, () -> bank.payOut(admin, account(ann, 0), ten));
+        bank.deposit(admin, account(ann, 0), ten);
+        assertBalance("110.00", ann, 0);
+
+        bank.setFrozen(admin, account(ann, 0), false);
+        bank.payOut(admin, account(ann, 0), ten);
+        assertBalance("100.00", ann, 0);
+        assertEquals("Cash paid out", bank.transactions(ann).get(0).party());
+    }
+
+    @Test
+    void theBankOpensEachKindOfAccountOnce() {
+        bank.openAccount(admin, ben, Account.Type.SAVINGS);
+        bank.openAccount(admin, ben, Account.Type.SAVINGS);
+        assertEquals(2, bank.accounts(ben).size());
     }
 
     @Test

@@ -2,17 +2,22 @@ package org.example.nuro.Models;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javafx.application.Platform;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableView;
@@ -20,6 +25,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.image.Image;
 import javafx.scene.image.PixelFormat;
+import javafx.scene.layout.VBox;
 import javax.imageio.ImageIO;
 import org.example.nuro.Views.ViewFactory;
 import org.junit.jupiter.api.AfterAll;
@@ -120,6 +126,17 @@ class ScreensTest {
         signIn("@admin");
         waitFor(() -> find("#clients") != null && !((TableView<?>) find("#clients")).getItems().isEmpty());
         picture("clients");
+        onScreen(() -> {
+            ((TableView<?>) find("#clients")).getSelectionModel().select(3);
+            return null;
+        });
+        press("#manage");
+        waitFor(() -> find("#rows") != null && !((VBox) find("#rows")).getChildren().isEmpty());
+        pressText("Freeze");
+        waitFor(() -> buttonWith("Unfreeze") != null);
+        pressText("Open savings");
+        waitFor(() -> ((VBox) find("#rows")).getChildren().size() == 2);
+        picture("client");
 
         open("New client");
         type("#firstName", "David");
@@ -133,7 +150,7 @@ class ScreensTest {
         press("#create");
         waitForNotice("David Okello can sign in now");
 
-        open("Deposit");
+        open("Cash desk");
         waitFor(() -> ((ComboBox<?>) find("#client")).getItems().size() == 5);
         onScreen(() -> {
             ((ComboBox<?>) find("#client")).getSelectionModel().select(1);
@@ -142,7 +159,7 @@ class ScreensTest {
         type("#amount", "75.00");
         press("#deposit");
         waitForNotice("Deposited $75.00 for");
-        picture("deposit");
+        picture("cash-desk");
     }
 
     private static void signIn(String address) throws Exception {
@@ -172,6 +189,18 @@ class ScreensTest {
         waitFor(() -> !find(button).isDisabled());
         onScreen(() -> {
             ((Button) find(button)).fire();
+            return null;
+        });
+    }
+
+    private static Button buttonWith(String text) {
+        return all(Button.class).filter(button -> text.equals(button.getText())).findFirst().orElse(null);
+    }
+
+    private static void pressText(String text) throws Exception {
+        waitFor(() -> buttonWith(text) != null && !buttonWith(text).isDisabled());
+        onScreen(() -> {
+            buttonWith(text).fire();
             return null;
         });
     }
@@ -222,11 +251,20 @@ class ScreensTest {
     }
 
     private static String fieldsWithoutLabel() {
-        var labelled = scene.getRoot().lookupAll(".label").stream()
-                .map(node -> node instanceof Label label ? label.getLabelFor() : null).toList();
-        return scene.getRoot().lookupAll(".text-input, .choice-box, .combo-box").stream()
+        Set<Node> labelled = all(Label.class).map(Label::getLabelFor).filter(Objects::nonNull).collect(Collectors.toSet());
+        return all(Control.class)
+                .filter(node -> node instanceof TextField || node instanceof ChoiceBox || node instanceof ComboBox)
                 .filter(node -> !labelled.contains(node) && node.getAccessibleText() == null)
                 .map(Node::getId).collect(Collectors.joining(", "));
+    }
+
+    private static <N extends Node> Stream<N> all(Class<N> type) {
+        return under(scene.getRoot()).filter(type::isInstance).map(type::cast);
+    }
+
+    private static Stream<Node> under(Node node) {
+        return Stream.concat(Stream.of(node), node instanceof Parent parent
+                ? parent.getChildrenUnmodifiable().stream().flatMap(ScreensTest::under) : Stream.empty());
     }
 
     private static <T> T onScreen(Supplier<T> work) throws Exception {

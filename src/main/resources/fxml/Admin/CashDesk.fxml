@@ -5,8 +5,8 @@
 <?import javafx.scene.layout.*?>
 <?import org.example.nuro.Views.*?>
 
-<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Admin.DepositController">
-    <Label styleClass="title" text="Deposit" />
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Admin.CashDeskController">
+    <Label styleClass="title" text="Cash desk" />
     <HBox spacing="48" alignment="CENTER_LEFT">
         <VBox minWidth="440" prefWidth="560" styleClass="panel">
             <VBox styleClass="form-field">
@@ -22,7 +22,10 @@
                 <TextField fx:id="amount" promptText="0.00" />
             </VBox>
             <Notice fx:id="notice" />
-            <Button fx:id="deposit" styleClass="primary" text="Deposit cash" disable="true" defaultButton="true" onAction="#makeDeposit" />
+            <HBox spacing="12">
+                <Button fx:id="deposit" styleClass="primary" text="Deposit cash" disable="true" defaultButton="true" onAction="#makeDeposit" HBox.hgrow="ALWAYS" />
+                <Button fx:id="payOut" styleClass="secondary" text="Pay out cash" disable="true" onAction="#makePayOut" HBox.hgrow="ALWAYS" />
+            </HBox>
         </VBox>
         <ImageView fitHeight="220" preserveRatio="true" smooth="true"><Image url="@../../images/money-bag.png" /></ImageView>
     </HBox>

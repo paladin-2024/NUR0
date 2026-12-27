@@ -15,6 +15,7 @@ public final class Model {
     private MoneyRequests requests;
     private StandingOrders standingOrders;
     private Insights insights;
+    private BankReport report;
     private final LongProperty requestsWaiting = new SimpleLongProperty();
     private User user;
 
@@ -29,6 +30,7 @@ public final class Model {
         requests = new MoneyRequests(database);
         standingOrders = new StandingOrders(database);
         insights = new Insights(database);
+        report = new BankReport(database);
     }
 
     public static Model get() {
@@ -49,6 +51,10 @@ public final class Model {
 
     public Insights insights() {
         return insights;
+    }
+
+    public BankReport report() {
+        return report;
     }
 
     /** How many requests the signed-in customer still has to answer. Set it from the UI thread. */

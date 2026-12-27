@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Admin.BankController">
+    <Label styleClass="title" text="Overview" />
+    <HBox alignment="CENTER_LEFT" styleClass="dark, balance-card">
+        <VBox spacing="20" HBox.hgrow="ALWAYS">
+            <VBox spacing="2">
+                <Label styleClass="quiet" text="Held for clients" />
+                <Label fx:id="held" styleClass="balance" text=" " />
+            </VBox>
+            <HBox spacing="40">
+                <VBox spacing="2"><Label styleClass="quiet" text="Clients" /><Label fx:id="clients" styleClass="strong" text=" " /></VBox>
+                <VBox spacing="2"><Label styleClass="quiet" text="In goals" /><Label fx:id="inGoals" styleClass="strong" text=" " /></VBox>
+                <VBox spacing="2"><Label styleClass="quiet" text="Locked out of sign-in" /><Label fx:id="lockedOut" styleClass="strong" text=" " /></VBox>
+            </HBox>
+        </VBox>
+        <ImageView fitHeight="148" preserveRatio="true" smooth="true"><Image url="@../../images/safe.png" /></ImageView>
+    </HBox>
+    <HBox spacing="24" VBox.vgrow="ALWAYS">
+        <VBox styleClass="panel, light-chart" HBox.hgrow="ALWAYS">
+            <Label styleClass="heading" text="Paid between people and at the desk each week, in dollars" />
+            <BarChart fx:id="chart" animated="false" legendVisible="false" barGap="2" verticalGridLinesVisible="false" alternativeRowFillVisible="false" prefHeight="260" minHeight="220" VBox.vgrow="ALWAYS">
+                <xAxis><CategoryAxis tickMarkVisible="false" /></xAxis>
+                <yAxis><NumberAxis minorTickVisible="false" tickMarkVisible="false" /></yAxis>
+            </BarChart>
+        </VBox>
+        <VBox fx:id="frozen" minWidth="280" prefWidth="280" styleClass="panel">
+            <Label styleClass="heading" text="Frozen accounts" />
+            <Label fx:id="message" styleClass="quiet" wrapText="true" minHeight="-Infinity" />
+        </VBox>
+    </HBox>
+</VBox>

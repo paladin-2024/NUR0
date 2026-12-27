@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" styleClass="page" fx:controller="org.example.nuro.Controllers.Admin.ActivityController">
+    <Label styleClass="title" text="Activity" />
+    <TextField fx:id="search" promptText="Search by name or note" accessibleText="Search by name or note" />
+    <VBox styleClass="panel" style="-fx-padding: 8 0 8 0;" VBox.vgrow="ALWAYS">
+        <TableView fx:id="activity" VBox.vgrow="ALWAYS">
+            <placeholder><Label fx:id="empty" styleClass="quiet" /></placeholder>
+        </TableView>
+    </VBox>
+</VBox>

@@ -175,6 +175,8 @@
 .chart-bar { -fx-background-radius: 4 4 0 0; -fx-background-insets: 0; }
 .default-color0.chart-bar, .default-color0.chart-legend-item-symbol, .bar-legend-symbol.default-color0 { -fx-background-color: -lime; }
 .default-color1.chart-bar, .default-color1.chart-legend-item-symbol, .bar-legend-symbol.default-color1 { -fx-background-color: #899589; }
+.light-chart .default-color0.chart-bar { -fx-background-color: -forest; }
+.light-chart .chart-horizontal-grid-lines { -fx-stroke: -hairline; }
 .chart-legend-item-symbol { -fx-background-radius: 3; -fx-background-insets: 0; -fx-padding: 6; }
 .tooltip { -fx-background-color: -hairline, -paper; -fx-background-insets: 0, 1; -fx-background-radius: 8, 7; -fx-text-fill: -forest; -fx-font-size: 13px; -fx-padding: 8 12 8 12; }
 
@@ -204,14 +206,15 @@
 .account-row { -fx-padding: 18 24 18 24; -fx-border-color: -hairline transparent transparent transparent; }
 
 .table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: transparent; -fx-size: 40; }
-.table-view .column-header { -fx-border-color: transparent transparent -hairline transparent; }
+.table-view .column-header { -fx-border-color: -hairline; -fx-border-width: 0 0 1 0; }
 .table-view .column-header > .label { -fx-text-fill: -text-quiet; -fx-font-family: "IBM Plex Sans"; -fx-font-weight: normal; -fx-padding: 0 24 0 24; -fx-alignment: center-left; }
 .table-view .column-header.number > .label { -fx-alignment: center-right; }
-.table-row-cell { -fx-background-color: transparent; -fx-border-color: transparent; -fx-cell-size: 52; -fx-padding: 0; }
-.table-row-cell:filled { -fx-border-color: transparent transparent -hairline transparent; }
-.table-row-cell:filled:hover { -fx-background-color: -hover; }
-.table-row-cell:filled:selected { -fx-background-color: -lime; }
-.table-cell { -fx-text-fill: -forest; -fx-border-color: transparent; -fx-padding: 0 24 0 24; -fx-alignment: center-left; }
+/* The line under a row is a background: JavaFX takes a row's border off the width of every cell in it. */
+.table-row-cell { -fx-background-color: transparent; -fx-cell-size: 52; -fx-padding: 0; }
+.table-row-cell:filled { -fx-background-color: -hairline, -paper; -fx-background-insets: 0, 0 0 1 0; }
+.table-row-cell:filled:hover { -fx-background-color: -hairline, -ground; }
+.table-row-cell:filled:selected { -fx-background-color: -lime; -fx-background-insets: 0; }
+.table-cell { -fx-text-fill: -forest; -fx-border-width: 0; -fx-padding: 0 24 0 24; -fx-alignment: center-left; }
 .table-cell.number { -fx-alignment: center-right; }
 
 .scroll-bar, .scroll-bar .track, .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; }

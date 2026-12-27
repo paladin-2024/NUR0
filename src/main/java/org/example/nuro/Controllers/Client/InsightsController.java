@@ -10,21 +10,19 @@ import javafx.scene.chart.BarChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 import org.example.nuro.Models.Insights;
 import org.example.nuro.Models.Model;
 import org.example.nuro.Models.Money;
 import org.example.nuro.Models.User;
 import org.example.nuro.Views.Background;
+import org.example.nuro.Views.Charts;
 
 public class InsightsController {
 
-    private static final double BAR_WIDTH = 24;
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH);
     private static final DateTimeFormatter LONG = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
@@ -49,9 +47,7 @@ public class InsightsController {
         chart.getData().setAll(List.of(
                 series("Money in", loaded.months(), Insights.Month::in),
                 series("Money out", loaded.months(), Insights.Month::out)));
-        // Bars fill their slot unless the gap grows with the chart.
-        chart.getXAxis().widthProperty().addListener((property, old, width) -> spaceBars(loaded.months().size()));
-        spaceBars(loaded.months().size());
+        Charts.keepBarsSlim(chart, loaded.months().size());
 
         if (loaded.spending().isEmpty()) {
             message.setText("Send money and choose what it is for, and it will be added up here");
@@ -65,24 +61,14 @@ public class InsightsController {
         payees.getChildren().addAll(loaded.payees().stream().map(InsightsController::payee).toList());
     }
 
-    private void spaceBars(int months) {
-        chart.setCategoryGap(Math.max(8, chart.getXAxis().getWidth() / months - 2 * BAR_WIDTH - chart.getBarGap()));
-    }
-
     private static XYChart.Series<String, Number> series(String name, List<Insights.Month> months,
                                                          Function<Insights.Month, BigDecimal> value) {
         XYChart.Series<String, Number> series = new XYChart.Series<>();
         series.setName(name);
         for (Insights.Month month : months) {
             BigDecimal amount = value.apply(month);
-            XYChart.Data<String, Number> data = new XYChart.Data<>(SHORT.format(month.month()), amount);
-            data.nodeProperty().addListener((property, old, node) -> {
-                String text = name + ", " + LONG.format(month.month()) + ": " + Money.format(amount);
-                Tooltip tooltip = new Tooltip(text);
-                tooltip.setShowDelay(Duration.millis(80));
-                Tooltip.install(node, tooltip);
-            });
-            series.getData().add(data);
+            series.getData().add(Charts.bar(SHORT.format(month.month()), amount,
+                    name + ", " + LONG.format(month.month())));
         }
         return series;
     }

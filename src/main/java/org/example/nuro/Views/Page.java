@@ -12,9 +12,11 @@ public enum Page {
     REQUESTS("Requests", "hand-raised", "Client/Requests"),
     STANDING_ORDERS("Standing orders", "calendar-days", "Client/StandingOrders"),
     INSIGHTS("Insights", "chart-bar", "Client/Insights"),
+    BANK("Overview", "home", "Admin/Bank"),
     CLIENTS("Clients", "users", "Admin/Clients"),
     NEW_CLIENT("New client", "user-plus", "Admin/NewClient"),
     CASH_DESK("Cash desk", "banknotes", "Admin/CashDesk"),
+    ACTIVITY("Activity", "clipboard-document-list", "Admin/Activity"),
     PROFILE("Profile", "user-circle", "Profile");
 
     public final String title;
@@ -29,7 +31,7 @@ public enum Page {
 
     public static List<Page> of(Role role) {
         return role == Role.ADMINISTRATOR
-                ? List.of(CLIENTS, NEW_CLIENT, CASH_DESK, PROFILE)
+                ? List.of(BANK, CLIENTS, NEW_CLIENT, CASH_DESK, ACTIVITY, PROFILE)
                 : List.of(OVERVIEW, TRANSACTIONS, ACCOUNTS, GOALS, REQUESTS, STANDING_ORDERS, INSIGHTS, PROFILE);
     }
 }
